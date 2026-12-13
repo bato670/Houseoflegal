@@ -520,13 +520,25 @@ h1,h2,h3,h4,.hd h2,.poster h3,.brand b{font-family:"IBM Plex Sans Arabic",Tajawa
 .ex-c:hover .why-i,.why-c:hover .why-i{background:var(--blue);color:#fff}
 </style>
 <style id="x-actions">.xa{display:flex;gap:8px;margin-top:10px}.xb{border:1px solid var(--sky);background:#fff;color:var(--navy);border-radius:99px;padding:6px 14px;font:700 14px Tajawal,sans-serif;cursor:pointer}.xb.on{background:var(--navy);color:#fff;border-color:var(--navy)}.xb b{font-weight:700;margin-inline-start:4px}</style><style id="side-mini">
-/* القائمة الجانبية: عناصر مع أسماء الأقسام دائمًا */
-.side .sl{display:inline}.side button{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;text-align:start}.side button svg{margin:0!important;flex:none}
-.side .sx{display:none!important}
-@media(min-width:820px){
- .dash{grid-template-columns:250px 1fr!important}
- .side{width:250px;justify-self:start;align-self:start;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
- .side button{padding:10px 14px}
+/* شريط جانبي ثابت على اليمين داخل لوحة الإدارة، قابل للفتح والإغلاق */
+#sbt,#sbb{display:none}
+body.in-dash{--sbw:272px}
+body.in-dash nav#nav,body.in-dash #mb,body.in-dash .mm{display:none!important}
+body.in-dash #dash.pg.on{animation:none!important}
+body.in-dash #dash .dash{display:block!important;grid-template-columns:1fr!important;padding-top:10px}
+body.in-dash #ds{position:fixed!important;top:calc(var(--hh,96px) + env(safe-area-inset-top,0px))!important;bottom:0!important;right:0!important;left:auto!important;width:var(--sbw)!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:6px;padding:12px 10px 90px!important;overflow-y:auto!important;overflow-x:hidden!important;background:#fff!important;border-radius:0!important;border-left:1px solid var(--line);box-shadow:-10px 0 28px #1f2e5518!important;z-index:45;transition:transform .25s ease,visibility 0s;scrollbar-width:thin}
+body.in-dash.sb-closed #ds{transform:translateX(105%);visibility:hidden;box-shadow:none!important;transition:transform .25s ease,visibility 0s .25s}
+body.in-dash #ds button{width:100%;justify-content:flex-start!important;text-align:start;padding:10px 14px!important;display:inline-flex;align-items:center;gap:8px}
+body.in-dash #ds button svg{margin:0!important;flex:none}
+body.in-dash #ds .sl{display:inline!important}
+body.in-dash #ds .sx{display:none!important}
+body.in-dash #ds .gh::after{display:inline}
+body.in-dash #sbt{display:grid;place-items:center;position:fixed;z-index:46;top:calc(var(--hh,96px) + env(safe-area-inset-top,0px) + 10px);right:calc(var(--sbw) + 10px);width:44px;height:44px;border-radius:50%;border:1px solid var(--sky);background:#fff;color:var(--navy);font:700 20px/1 Tajawal,sans-serif;box-shadow:0 6px 18px #1f2e5530;padding:0;transition:right .25s ease}
+body.in-dash.sb-closed #sbt{right:10px}
+@media(min-width:820px){body.in-dash:not(.sb-closed) #dash{padding-inline-start:calc(var(--sbw) + 24px)}}
+@media(max-width:819px){
+ body.in-dash{--sbw:min(300px,80vw)}
+ body.in-dash:not(.sb-closed) #sbb{display:block;position:fixed;inset:0;background:#0a1a3c66;z-index:44}
 }
 </style>
 </head>
@@ -612,13 +624,13 @@ setTimeout(kill,rm?1200:3700)})();</script>
 <div class="pg" id="news" style="display:none!important"><div id="nf"></div><div id="nl"></div></div>
 <div class="pg" id="results"><div class="w"><div class="hd"><h2>نتائج البحث</h2></div><div class="grid" id="rs"></div></div></div>
 
-<div class="pg" id="team"><div class="w"><span class="ey">فريق بيت الخبرات</span><div class="tsub" role="tablist" aria-label="فريق بيت الخبرات"><a data-go="team" tabindex="0">إدارة بيت الخبرات</a><a data-go="partners" tabindex="0">شركاء بيت الخبرات</a></div><div class="hd"><h2>إدارة بيت الخبرات</h2></div><div class="tm" id="fdc"></div></div></div>
-<div class="pg" id="partners"><div class="w"><span class="ey">فريق بيت الخبرات</span><div class="tsub" role="tablist" aria-label="فريق بيت الخبرات"><a data-go="team" tabindex="0">إدارة بيت الخبرات</a><a data-go="partners" tabindex="0">شركاء بيت الخبرات</a></div><div class="hd"><h2>شركاء بيت الخبرات</h2></div><div id="pf" style="display:none" aria-hidden="true"></div><div class="grid" id="pl"></div>
+<div class="pg" id="partners"><div class="w"><div class="hd"><h2>شركاء بيت الخبرات</h2></div><div id="pf" style="display:none" aria-hidden="true"></div><div class="grid" id="pl"></div>
  <div class="hd" style="margin-top:30px"><h2>سجّل كشريك</h2></div>
  <form class="card" onsubmit="return f(this,'وصل طلب الشراكة، وسيُحفظ بعد ربط قاعدة البيانات')"><div class="row"><div><label>الاسم</label><input required></div><div><label>الصفة أو الجهة</label><input required></div><div><label>البريد الإلكتروني</label><input type="email" required></div></div><label>البرنامج المقترح</label><textarea rows="3"></textarea><p><button class="btn p">إرسال طلب الشراكة</button></p></form></div></div>
 <div class="pg" id="partner"><div class="w" id="pd"></div></div>
 
-<div class="pg" id="contact"><div class="w"><div class="hd"><h2>تواصل معنا</h2></div>
+<div class="pg" id="contact"><div class="w"><div class="hd"><h2>إدارة بيت الخبرات</h2></div><div class="tm" id="fdc"></div>
+  <div class="hd" style="margin-top:30px"><h2>تواصل معنا</h2></div>
   
   <div class="card top" style="margin-top:18px"><h3>بيانات التواصل</h3><p>الهاتف: <a href="tel:0560072455" dir="ltr">0560072455</a></p><p>البريد: <a href="mailto:ics.hle@iau.edu.sa">ics.hle@iau.edu.sa</a></p><p><a class="btn s" target="_blank" rel="noopener" href="https://www.iau.edu.sa/ar/administration/centers/institute-of-consulting-studies/services/experience-houses/house-of-legal-experiences">الصفحة الرسمية في الجامعة</a></p></div>
   <form class="card" style="margin-top:16px" onsubmit="sendC(this);return false"><h3>راسلنا عبر المنصة</h3><div class="row"><div><label>الاسم</label><input name="name" required></div><div><label>الجوال</label><input name="phone" required></div><div><label>البريد</label><input name="email" type="email" required></div><div><label>الموضوع</label><select name="topic" id="ctopic"><option>استفسار عام</option><option>طلب استشارة</option><option>دورة تدريبية</option><option>شراكة</option></select></div></div><label>رسالتك</label><textarea name="body" id="cbody" rows="4" required></textarea><p><button class="btn p">إرسال</button></p></form><div id="ref" style="margin-top:12px"></div></div></div>
@@ -706,8 +718,8 @@ let NEWS=[
 let FAQ=[['من نحن؟',ABOUT],['ما آلية طلب الاستشارة؟','١) تقديم الطلب: عبّئ نموذج طلب الاستشارة موضحًا الجهة ومجال الاستشارة.\n٢) تحديد النطاق: جلسة تعريفية قصيرة لتحديد الاحتياج ونطاق العمل والمخرجات.\n٣) تنفيذ الاستشارة: تنفيذ الجلسات أو إعداد التقارير والمخرجات المتفق عليها.\n\nتُقدَّر أتعاب الاستشارة حسب النطاق والمخرجات المتفق عليها، ويتواصل معك فريقنا بعد استلام الطلب.'],['ما آلية التنفيذ وطرق تقديم خدماتكم؟','الجلسات الاستشارية (حضورية أو عن بُعد)، والأعمال القانونية المكتوبة، والعمل داخل الجهة، والبرامج التدريبية والورش، والباقات المصممة حسب الاحتياج.'],['لماذا بيت الخبرات؟','تكامل الخبرة الأكاديمية والتطبيقية، وخدمات قانونية شاملة، وتخصص في المجالات ذات الأولوية، وسرعة في الدراسة وتجاوب مع العميل، وباقات مرنة، وجودة وشفافية في المتابعة، ونخبة من الخبراء والمستشارين.'],['ما خدماتكم؟','استشارات قانونية، اللوائح والمذكرات، الدراسات الأكاديمية، العقود، حوكمة الإدارات القانونية، تدريب الأخصائيين، العدالة الوقائية، الوساطة والتحكيم.'],['ما المجالات القانونية؟','القضاء الإداري، الشركات والقضايا التجارية، الزكاة والضريبة والجمارك، المنازعات التأمينية والطبية والعمالية.'],['متى الدورة القادمة؟','برنامج «المدخل إلى نظام المعاملات المدنية» قريبًا، ويُعلن موعده من بيت الخبرات.'],['كيف أسجل في دورة؟','سجّل دخولك كفرد مشترك من صفحة «تسجيل الدخول»، ثم افتح البرنامج واضغط «سجّل الآن». وإن كان البرنامج قادمًا بدون موعد معلن، اضغط «سجّل اهتمامك» وسنخبرك عند إعلان الموعد.'],['هل يمكنني الانضمام كشريك؟','الانضمام كشريك مقدم برامج سيُتاح قريبًا بإذن الله.'],['أين موقعكم؟','معهد الدراسات والخدمات الاستشارية، مبنى D19، جامعة الإمام عبدالرحمن بن فيصل. وتجد الخريطة أسفل الصفحة.'],['وسائل التواصل','0560072455 · ics.hle@iau.edu.sa']];
 let AL=[];
 const pub=()=>CO.filter(c=>c.pb).sort((a,b)=>(b.dt||'9999-12-31').localeCompare(a.dt||'9999-12-31')||(b.dt2||'').localeCompare(a.dt2||''));
-const NAV=[['home','الرئيسية'],['about','عن بيت الخبرات'],['services','خدماتنا'],['courses','الدورات والبرامج'],['request','طلب استشارة'],['team','فريق بيت الخبرات',[['team','إدارة بيت الخبرات'],['partners','شركاء بيت الخبرات']]],['contact','تواصل معنا'],['join','انضم إلينا']];
-const EN={team:'Team',home:'Home',about:'About',services:'Services',courses:'Courses',calendar:'Calendar',news:'News',partners:'Partners',contact:'Contact',join:'Join',portal:'Login',request:'Request Consultation'};
+const NAV=[['home','الرئيسية'],['about','عن بيت الخبرات'],['services','خدماتنا'],['courses','الدورات والبرامج'],['request','طلب استشارة'],['partners','شركاء بيت الخبرات'],['contact','تواصل معنا'],['join','انضم إلينا']];
+const EN={home:'Home',about:'About',services:'Services',courses:'Courses',calendar:'Calendar',news:'News',partners:'Partners',contact:'Contact',join:'Join',portal:'Login',request:'Request Consultation'};
 const TT=Object.assign(Object.fromEntries(NAV),{portal:'تسجيل الدخول',course:'تفاصيل البرنامج',partner:'ملف الشريك',dash:'لوحة التحكم',results:'نتائج البحث',request:'طلب الخدمة'});
 const STL={soon:'قريبًا',past:'انتهى',open:'التسجيل مفتوح'};
 const TBD='يُعلن لاحقًا';
@@ -757,12 +769,10 @@ function fc(){
  $('#cl').innerHTML=L(CF?[CF]:['open','soon','past'],s=>{const g=G[s],m=CSM[s];if(!g.length&&!CF&&(v||s=='past'))return '';const lim=s=='past'&&!CF&&!PASTALL?6:1e9;
   return `<section class="cs-sec ${s}" id="cs-${s}"><div class="cs-hd"><span class="cs-ic">${I(m[2],24)}</span><div><h2>${m[0]}<em>${g.length}</em></h2></div></div>${g.length?`<div class="grid">${L(g.slice(0,lim),mini)}</div>`:`<div class="cs-empty">${m[3]||'لا توجد برامج.'}</div>`}${g.length>lim?`<div class="cs-more"><button class="btn" data-pastall="1">عرض كل البرامج المنتهية (${g.length})</button></div>`:''}</section>`})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pastall]')){PASTALL=1;fc()}});
-function nav(en){const one=n=>`<a data-go="${n[0]}" tabindex="0">${en?EN[n[0]]:n[1]}</a>`;const h=L(NAV,n=>n[2]?`<span class="ng"><a class="ngh" role="button" aria-haspopup="true" tabindex="0">${en?EN[n[0]]:n[1]} ▾</a><span class="ngm">${n[2].map(one).join('')}</span></span>`:one(n));$('#nav').innerHTML=h;$('#mm').innerHTML=h}
-document.addEventListener('click',e=>{const g=e.target.closest('.ngh');document.querySelectorAll('.ng.open').forEach(x=>{if(!g||x!==g.parentElement)x.classList.remove('open')});if(g)g.parentElement.classList.toggle('open')});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ngh')){e.preventDefault();e.target.click()}});
-function go(id){if(id=='dash'&&SUPA.url&&!AUTH.ok)id='portal';document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));document.querySelectorAll('nav a,.mm a').forEach(a=>a.classList.toggle('on',a.dataset.go==id));$('#mm').classList.remove('open');document.querySelectorAll('.ngh').forEach(h=>h.classList.toggle('on',!!h.nextElementSibling.querySelector('.on')));document.querySelectorAll('.tsub a').forEach(a=>a.classList.toggle('on',a.dataset.go==id));document.querySelectorAll('.ng.open').forEach(x=>x.classList.remove('open'));
+function nav(en){const h=L(NAV,n=>`<a data-go="${n[0]}" tabindex="0">${en?EN[n[0]]:n[1]}</a>`);$('#nav').innerHTML=h;$('#mm').innerHTML=h}
+function go(id){if(id=='dash'&&SUPA.url&&!AUTH.ok)id='portal';document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==id));document.querySelectorAll('nav a,.mm a').forEach(a=>a.classList.toggle('on',a.dataset.go==id));$('#mm').classList.remove('open');
  $('#bc').innerHTML=id=='home'?'':`<a data-go="home" tabindex="0">الرئيسية</a> / <b>${TT[id]||''}</b>`;scrollTo({top:0,behavior:'auto'});if(!go.n&&ROUTES.includes(id)&&location.hash!='#'+id){try{history.pushState(null,'','#'+id)}catch(e){}}fbCur=id;fbRender()}
-const ROUTES=['home','about','services','courses','calendar','news','team','partners','contact','join','portal','request'];
+const ROUTES=['home','about','services','courses','calendar','news','partners','contact','join','portal','request'];
 let fbCur='home';const FBK='bk_fb';
 function fbRender(){const v=ST.g(FBK,{})[fbCur];$('#fbq').textContent=v===undefined?'هل كانت هذه الصفحة مفيدة؟':(v?'شكرًا لتقييمك، سعدنا بإفادتك.':'شكرًا، سنعمل على تحسين هذه الصفحة.');$('#fbb').style.display=v===undefined?'':'none'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;const m=ST.g(FBK,{});if(m[fbCur]!==undefined)return;const h=+b.dataset.fb;m[fbCur]=h;ST.s(FBK,m);fbRender();send('page_feedback',{page:fbCur,helpful:!!h})});
@@ -1671,7 +1681,7 @@ async function v4Route(){
  if(m=/^attend=(.+)$/.exec(h)){await v4WaitCO(m[1]);V4.aid=m[1];go.n=1;try{go('attend')}finally{go.n=0}v4AttPage();return true}
  return false;
 }
-TT.team='فريق بيت الخبرات › إدارة بيت الخبرات';TT.partners='فريق بيت الخبرات › شركاء بيت الخبرات';TT.attend='تسجيل الحضور';
+TT.attend='تسجيل الحضور';
 if(!ADMIN_ONLY){
  addEventListener('hashchange',v4Route);addEventListener('popstate',v4Route);
  if(/^#(course|attend)=/.test(location.hash))v4Route();
@@ -2210,11 +2220,7 @@ input,select,textarea{border-radius:12px;font:inherit;max-width:100%}
 </style>
 <style>.hd h2[data-xi]::before{display:none!important}
 .av.has{padding:0;overflow:hidden}.av.has img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.pef[hidden]{display:none}
-.tsub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.tsub a{padding:4px 18px;border-radius:22px;border:1px solid var(--sky);background:#fff;color:var(--navy);font-weight:700;cursor:pointer}.tsub a.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-nav .ng{position:relative;display:inline-block}nav .ngh{cursor:pointer;user-select:none}nav .ngh.on{background:var(--teal);color:#fff}
-nav .ngm{display:none;position:absolute;top:100%;inset-inline-start:0;flex-direction:column;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #1f2e5530;padding:6px;z-index:80}
-nav .ng:hover .ngm,nav .ng.open .ngm,nav .ng:focus-within .ngm{display:flex}nav .ngm a{white-space:nowrap}
-.mm .ng{display:flex;flex-direction:column}.mm .ngh{pointer-events:none;font-weight:800}.mm .ngm{display:flex;flex-direction:column;padding-inline-start:16px}
+
 .xb svg{vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.xb.on svg{fill:currentColor}
 .xp img{display:block;max-width:100%;height:auto;border-radius:14px;margin-top:10px}
 .xl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.xl a{text-decoration:none}
@@ -2334,12 +2340,12 @@ if(!DASH.admin.p.some(x=>x[0]==='إرسال بريد صدور الشهادة'))D
 if(!DASH.admin.p.some(x=>x[0]===extra))DASH.admin.p.push([extra,()=>{const L=DB.en.filter(e=>e.st!=='cancelled');return L.length?tb(['البرنامج','المشترك','البريد','الحالة','تاريخ التسجيل'],[...L].sort((a,b)=>String(a.c).localeCompare(String(b.c))).map(e=>{const u=UU(e.u);return [X(CC(e.c).t),X(u.name),X(u.email),ES[e.st]||'',fd(e.at)]})):em('لا يوجد مسجلون بعد.')}]);
 const MENU=[['نظرة عامة'],
 ['إدارة الدورات',[['إدارة الدورات','إدارة الدورات والبرامج'],[extra],['متابعة التذكيرات']]],
-['تسجيل الحضور',[['تسجيل الحضور','رابط الحضور وسجل الحاضرين'],['إرسال بريد صدور الشهادة']]],
-['مركز الشهادات',[['التسجيلات والشهادات'],['مركز الشهادات']]],
+['مركز الشهادات',[['التسجيلات والشهادات'],['تسجيل الحضور'],['إرسال بريد صدور الشهادة'],['مركز الشهادات']]],
 ['التنبيهات',[['التنبيهات المؤقتة'],['الإشعارات']]],
 ['المنشورات',[['نشر منشور'],['معاينة قبل النشر'],['المنشورات','سجل المنشورات']]],
+['طلبات الاستشارة والرسائل','طلبات الاستشارات والرسائل'],
 ['فريق بيت الخبرات',[['فريق الإدارة'],['شركاء بيت الخبرات']]],
-['طلبات الاستشارة والرسائل','طلبات الاستشارات والرسائل'],['المشتركون'],['الشات بوت']];
+['المشتركون'],['الشات بوت']];
 let open=null,last=null,obs;
 function build(){
  const side=document.querySelector('#ds');if(!side)return;
@@ -2366,6 +2372,23 @@ function build(){
  side.insertBefore(f,out);if(obs)obs.takeRecords();
 }
 const side=document.querySelector('#ds');if(side){obs=new MutationObserver(build);obs.observe(side,{childList:true});build()}
+})();</script>
+<script>(()=>{
+const B=document.body,dash=document.getElementById('dash'),hd=document.querySelector('header'),ds=document.getElementById('ds');if(!dash||!ds||!hd)return;
+const mob=()=>matchMedia('(max-width:819px)').matches;
+const btn=document.createElement('button');btn.id='sbt';btn.type='button';btn.setAttribute('aria-controls','ds');
+const bk=document.createElement('div');bk.id='sbb';B.append(btn,bk);
+const isOpen=()=>!B.classList.contains('sb-closed');
+const set=(open,save)=>{B.classList.toggle('sb-closed',!open);btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'إغلاق القائمة الجانبية':'فتح القائمة الجانبية');btn.textContent=open?'✕':'☰';if(save&&!mob()){try{localStorage.setItem('bk_sbc',open?'0':'1')}catch(e){}}};
+btn.addEventListener('click',()=>set(!isOpen(),1));bk.addEventListener('click',()=>set(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mob()&&isOpen())set(false)});
+const hh=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');
+const sync=()=>{B.classList.toggle('in-dash',dash.classList.contains('on'));hh();setTimeout(hh,60)};
+new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});
+if(window.ResizeObserver)new ResizeObserver(hh).observe(hd);addEventListener('resize',hh);
+let init=true;try{init=localStorage.getItem('bk_sbc')!=='1'}catch(e){}
+set(mob()?false:init);sync();
+ds.addEventListener('click',e=>{if(mob()&&e.target.closest('[data-d]'))setTimeout(()=>set(false),60)});
 })();</script>
 </body>
 </html>
