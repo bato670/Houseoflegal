@@ -1111,8 +1111,10 @@ const SEED={users:[
 let AUTH=ST.g('bk_auth',null)||{};delete AUTH.role;delete AUTH.ok;
 let DB=SUPA.url?{users:[],en:[],ce:[],rq:[]}:(ST.g('bk_db',null)||JSON.parse(JSON.stringify(SEED))),ME=SUPA.url?(AUTH.id||null):ST.g('bk_me',null);
 const hd=()=>({apikey:SUPA.key,Authorization:'Bearer '+(AUTH.t||SUPA.key),'Content-Type':'application/json',Prefer:'return=minimal'});
-async function refresh(){if(!AUTH.r)return false;const x=await sbAuth('token?grant_type=refresh_token',{refresh_token:AUTH.r});if(!x.ok||!x.d.access_token)return false;AUTH.t=x.d.access_token;AUTH.r=x.d.refresh_token;ST.s('bk_auth',{t:AUTH.t,r:AUTH.r,id:AUTH.id,em:AUTH.em||''});return true}
-async function api(m,pa,b){const o=()=>({method:m,headers:hd(),body:b?JSON.stringify(b):undefined});let r=await fetch(SUPA.url+'/rest/v1/'+pa,o());if(r.status==401&&await refresh())r=await fetch(SUPA.url+'/rest/v1/'+pa,o());if(r.status==401&&AUTH.ok){await signOut();t('انتهت الجلسة، سجّل الدخول مجددًا');go('portal')}return r}
+var REFRESH_TMP=false,REFRESH_P=null;
+function refresh(){return REFRESH_P||(REFRESH_P=doRefresh().finally(()=>{REFRESH_P=null}))}
+async function doRefresh(){REFRESH_TMP=false;const c=ST.g('bk_auth',null);if(c&&c.t&&c.id===AUTH.id&&c.t!==AUTH.t){AUTH.t=c.t;AUTH.r=c.r;return true}if(!AUTH.r)return false;let x;try{x=await sbAuth('token?grant_type=refresh_token',{refresh_token:AUTH.r})}catch(e){x={ok:false}}if(!x.ok||!x.d||!x.d.access_token){REFRESH_TMP=![400,401,403].includes(x.s);return false}AUTH.t=x.d.access_token;AUTH.r=x.d.refresh_token;ST.s('bk_auth',{t:AUTH.t,r:AUTH.r,id:AUTH.id,em:AUTH.em||''});return true}
+async function api(m,pa,b){const o=()=>({method:m,headers:hd(),body:b?JSON.stringify(b):undefined});let r=await fetch(SUPA.url+'/rest/v1/'+pa,o());if(r.status==401&&await refresh())r=await fetch(SUPA.url+'/rest/v1/'+pa,o());if(r.status==401&&AUTH.ok&&!REFRESH_TMP){await signOut();t('انتهت الجلسة، سجّل الدخول مجددًا');go('portal')}return r}
 async function send(table,row){if(!SUPA.url)return null;try{return (await api('POST',table,row)).ok}catch(e){return false}}
 async function get(q){const r=await api('GET',q);if(!r.ok)throw 0;return r.json()}
 async function dbErr(r){let m='';try{const j=await r.clone().json();m=[j.message,j.details,j.hint].filter(Boolean).join(' — ');if(j.code)m+=' ['+j.code+']'}catch(_){}return 'HTTP '+r.status+(m?' — '+m:'')}
@@ -1125,14 +1127,14 @@ const ROLES=['individual','partner','admin'];let LOADERR={};
 const errTxt=k=>{const e=LOADERR[k];return e?(e.s?('رمز '+e.s):'تعذّر الاتصال بالشبكة')+(e.m?' — '+e.m:''):''};
 function clearSess(){AUTH={};ST.s('bk_auth',null);ME=null;DB={users:[],en:[],ce:[],rq:[]};LOADERR={};if(typeof CX!=='undefined'){CX.tpls=CX.fonts=CX.batches=CX.issues=null;CX.res=null;CX.fl=null;CX.tab='new';for(const k in CXB)delete CXB[k];for(const k in CXI)delete CXI[k]}const a=document.querySelector('#dc'),b=document.querySelector('#ds');if(a)a.innerHTML='';if(b)b.innerHTML=''}
 async function signOut(){const t0=AUTH.t;clearSess();ST.s('bk_w',[]);try{if(t0)await fetch(SUPA.url+'/auth/v1/logout',{method:'POST',headers:{apikey:SUPA.key,Authorization:'Bearer '+t0}})}catch(e){}}
-async function authUser(){const g=()=>fetch(SUPA.url+'/auth/v1/user',{headers:{apikey:SUPA.key,Authorization:'Bearer '+AUTH.t}});let r=await g();if(r.status==401&&await refresh())r=await g();return r.ok?r.json():null}
+async function authUser(){const g=()=>fetch(SUPA.url+'/auth/v1/user',{headers:{apikey:SUPA.key,Authorization:'Bearer '+AUTH.t}});let r=await g();if((r.status==401||r.status==403)&&await refresh())r=await g();if(r.ok)return r.json();if((r.status==401||r.status==403)&&!REFRESH_TMP)return null;throw new Error('temporary')}
 async function fetchProfile(id,n=1){let p;for(let k=0;k<n;k++){p=await fetchProfile1(id);if(!p.err||!/لا يوجد سجل/.test(p.err))return p;if(k<n-1)await new Promise(r=>setTimeout(r,700))}return p}
 async function fetchProfile1(id){try{const r=await api('GET','profiles?select=id,role&id=eq.'+encodeURIComponent(id));if(r.status==401||r.status==403)return {err:'اعتُرض الوصول إلى سجل الملف الشخصي (رمز '+r.status+'). راجع سياسات RLS على profiles.'};if(!r.ok)return {err:'تعذّر قراءة سجل الملف الشخصي (رمز '+r.status+').'};const p=await r.json();if(!p.length)return {err:'لا يوجد سجل لهذا الحساب في جدول profiles. تواصل مع الإدارة لإكمال الحساب.'};if(!ROLES.includes(p[0].role))return {err:'دور الحساب غير معتمد أو فارغ ('+(p[0].role||'—')+'). تواصل مع الإدارة.'};return {role:p[0].role}}catch(e){return {err:'تعذّر الاتصال بالخادم للتحقق من الصلاحيات.'}}}
-async function startSess(n){const p=await fetchProfile(AUTH.id,n||1);if(p.err){clearSess();return {ok:false,msg:p.err}}AUTH.role=p.role;AUTH.ok=1;ST.s('bk_auth',{t:AUTH.t,r:AUTH.r,id:AUTH.id,em:AUTH.em||''});return {ok:true}}
+async function startSess(n){const p=await fetchProfile(AUTH.id,n||1);if(p.err){if(!/تعذّر (الاتصال|قراءة)/.test(p.err))clearSess();return {ok:false,msg:p.err}}AUTH.role=p.role;AUTH.ok=1;ST.s('bk_auth',{t:AUTH.t,r:AUTH.r,id:AUTH.id,em:AUTH.em||''});return {ok:true}}
 let BG=0;
 function bgLoad(){BG=1;return Promise.allSettled([loadDB(),load(),loadWatchSubscriptions()]).then(()=>{BG=0;if(document.querySelector('#dash.on'))rd2()})}
 async function setSess(d,n){if(!d||!d.access_token||!d.user)return {ok:false,msg:'استجابة المصادقة غير مكتملة'};AUTH={t:d.access_token,r:d.refresh_token,id:d.user.id,em:d.user.email||''};ME=AUTH.id;return startSess(n)}
-async function restoreSess(){let u=null;try{u=await authUser()}catch(e){}if(!u||!u.id){clearSess();return}AUTH.id=u.id;AUTH.em=u.email||AUTH.em||'';ME=u.id;const s=await startSess();if(!s.ok){t(s.msg);return}bgLoad();if(ADMIN_ONLY&&AUTH.role=='admin')dash('admin')}
+async function restoreSess(){let u=null;try{u=await authUser()}catch(e){return}if(!u||!u.id){clearSess();return}AUTH.id=u.id;AUTH.em=u.email||AUTH.em||'';ME=u.id;const s=await startSess();if(!s.ok){t(s.msg);return}bgLoad();if(ADMIN_ONLY&&AUTH.role=='admin')dash('admin')}
 const isAdm=()=>!SUPA.url||(AUTH.ok&&AUTH.role==='admin');
 async function loadTbl(key,q){try{const r=await api('GET',q);if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}LOADERR[key]={s:r.status,m};return null}delete LOADERR[key];return await r.json()}catch(e){LOADERR[key]={s:0,m:''};return null}}
 async function loadDB(){const adm=AUTH.role==='admin',uf=adm?'':'&user_id=eq.'+encodeURIComponent(AUTH.id),pf=adm?'':'&id=eq.'+encodeURIComponent(AUTH.id);
@@ -1590,7 +1592,7 @@ api=async function(m,pa,b){
  let r;
  try{r=await run()}catch(e){if(m==='GET')r=await run();else throw e}
  if(r.status==401&&await refresh())r=await run();
- if(r.status==401&&AUTH.ok){await signOut();t('انتهت الجلسة، سجّل الدخول مجددًا');go('portal')}
+ if(r.status==401&&AUTH.ok&&!REFRESH_TMP){await signOut();t('انتهت الجلسة، سجّل الدخول مجددًا');go('portal')}
  return r;
 };
 const v4CK=()=>'bk_cache_'+(AUTH.id||'x');
@@ -2097,7 +2099,7 @@ if(typeof dash==='function'){
  const originalDash=dash;
  dash=function(key,index){
   const result=originalDash.apply(this,arguments);
-  if(key==='admin'){
+  if(key==='admin'&&!(index>0)){
    const heading=document.querySelector('#dc .hd');
    if(heading){
     let panel=document.querySelector('#vstat');
@@ -2109,6 +2111,54 @@ if(typeof dash==='function'){
  };
  setInterval(()=>{if(document.querySelector('#vstat')&&!document.hidden)loadVisitorStats()},60000);
 }
+})();</script>
+<script>(()=>{
+const K='bk_lastdash';let saved=null;try{saved=JSON.parse(sessionStorage.getItem(K))}catch(e){}
+const put=v=>{try{v?sessionStorage.setItem(K,JSON.stringify(v)):sessionStorage.removeItem(K)}catch(e){}};
+const _d=dash;dash=function(k,i){const r=_d.apply(this,arguments);if(document.querySelector('#dash.on'))put([k,i||0]);return r};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(e.target.closest('[data-out]')||(g&&g.dataset.go!=='dash'))put(null)},true);
+let n=0,tries=0;const timer=setInterval(()=>{n++;
+ if(!AUTH.t||n>40){clearInterval(timer);return}
+ if(!AUTH.ok){if(n%6===0&&tries++<5)restoreSess();return}
+ clearInterval(timer);
+ if(saved&&!document.querySelector('#dash.on'))dash(saved[0],saved[1])},500);
+})();</script>
+<style>#ds .grp{display:flex;flex-direction:inherit;gap:6px}#ds .grp[hidden]{display:none}#ds .grp button{margin-inline-start:10px;background:#f1f4fb}#ds .grp button.on{background:var(--navy);color:#fff}#ds .gh::after{content:'▾';margin-inline-start:auto;display:none}#ds.ex .gh::after,#ds:hover .gh::after{display:inline}#ds .gh.has{border-color:var(--navy);border-width:2px}</style>
+<script>(()=>{
+const extra='المسجلون في الدورات';
+if(!DASH.admin.p.some(x=>x[0]===extra))DASH.admin.p.push([extra,()=>{const L=DB.en.filter(e=>e.st!=='cancelled');return L.length?tb(['البرنامج','المشترك','البريد','الحالة','تاريخ التسجيل'],[...L].sort((a,b)=>String(a.c).localeCompare(String(b.c))).map(e=>{const u=UU(e.u);return [X(CC(e.c).t),X(u.name),X(u.email),ES[e.st]||'',fd(e.at)]})):em('لا يوجد مسجلون بعد.')}]);
+const MENU=[['نظرة عامة'],
+['إدارة الدورات',[['إدارة الدورات','إدارة الدورات والبرامج'],[extra],['متابعة التذكيرات']]],
+['مركز الشهادات',[['التسجيلات والشهادات'],['تسجيل الحضور'],['مركز الشهادات']]],
+['التنبيهات',[['التنبيهات المؤقتة'],['الإشعارات'],['تسجيل الحضور']]],
+['المنشورات',[['نشر منشور'],['معاينة قبل النشر'],['المنشورات','سجل المنشورات']]],
+['طلبات الاستشارة والرسائل','طلبات الاستشارات والرسائل'],['فريق الإدارة'],['شركاء بيت الخبرات'],['المشتركون'],['الشات بوت']];
+let open=null,last=null,obs;
+function build(){
+ const side=document.querySelector('#ds');if(!side)return;
+ const flat=[...side.querySelectorAll(':scope>button[data-d="admin"]')];if(!flat.length)return;
+ const by={};flat.forEach(b=>by[DASH.admin.p[+b.dataset.i][0]]=b);
+ const act=flat.find(b=>b.classList.contains('on')),an=act?DASH.admin.p[+act.dataset.i][0]:'';
+ const groups=MENU.filter(m=>Array.isArray(m[1]));
+ if(an!==last){last=an;const g=groups.find(m=>m[0]===open&&m[1].some(x=>x[0]===an))||groups.find(m=>m[1].some(x=>x[0]===an));open=g?g[0]:null}
+ const out=side.querySelector(':scope>[data-out]'),used=new Set(),f=document.createDocumentFragment();
+ const item=(n,label)=>{const src=by[n];if(!src)return null;used.add(n);const b=src.cloneNode(true);if(label){b.title=label;const l=b.querySelector('.sl');if(l)l.textContent=label}return b};
+ for(const [name,x] of MENU){
+  if(!Array.isArray(x)){const b=item(name,x);if(b)f.append(b);continue}
+  const box=document.createElement('div');box.className='grp';box.hidden=open!==name;
+  x.forEach(([n,l])=>{const b=item(n,l);if(b)box.append(b)});
+  if(!box.children.length)continue;
+  const h=box.firstChild.cloneNode(true);['data-d','data-i','data-m'].forEach(a=>h.removeAttribute(a));h.type='button';
+  h.className='gh'+(x.some(y=>y[0]===an)?' has':'');h.title=name;h.setAttribute('aria-expanded',open===name);
+  const l=h.querySelector('.sl');if(l)l.textContent=name;
+  h.onclick=ev=>{ev.stopPropagation();open=open===name?null:name;box.hidden=open!==name;h.setAttribute('aria-expanded',!box.hidden);if(!box.hidden)side.classList.add('ex')};
+  f.append(h,box);
+ }
+ flat.forEach(b=>{if(!used.has(DASH.admin.p[+b.dataset.i][0]))f.append(b.cloneNode(true))});
+ flat.forEach(b=>b.remove());side.querySelectorAll(':scope>.gh,:scope>.grp').forEach(e=>e.remove());
+ side.insertBefore(f,out);if(obs)obs.takeRecords();
+}
+const side=document.querySelector('#ds');if(side){obs=new MutationObserver(build);obs.observe(side,{childList:true});build()}
 })();</script>
 </body>
 </html>
