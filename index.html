@@ -573,7 +573,9 @@ body.in-dash nav#nav,body.in-dash #mb,body.in-dash .mm,body.in-dash #bc,body.in-
 body.in-dash #bc{min-height:0!important}
 /* شريط علوي مخصص للإدارة: الشعار يمينًا، والتنبيهات وزر القائمة يسارًا */
 body.in-dash header .bar>:not(.brand):not(.sp):not(#nb){display:none!important}
-body.in-dash header .bar{padding-inline-end:60px}
+body.in-dash header .bar{padding-inline-end:54px}
+body.in-dash header #nb{width:44px;height:44px;min-width:44px;padding:0;box-shadow:0 6px 18px #1f2e5530}
+body.in-dash header #nb svg{width:22px;height:22px}
 body.in-dash #dash.pg.on{animation:none!important}
 body.in-dash #dash .dash{display:block!important;grid-template-columns:1fr!important;padding-top:10px}
 body.in-dash #ds{position:fixed!important;top:calc(var(--hh,96px) + env(safe-area-inset-top,0px))!important;bottom:0!important;right:0!important;left:auto!important;width:var(--sbw)!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:6px;padding:12px 10px 90px!important;overflow-y:auto!important;overflow-x:hidden!important;background:#fff!important;border-radius:0!important;border-left:1px solid var(--line);box-shadow:-10px 0 28px #1f2e5518!important;z-index:45;transition:transform .25s ease,visibility 0s;scrollbar-width:thin}
@@ -584,7 +586,7 @@ body.in-dash #ds button svg{margin:0!important;flex:none}
 body.in-dash #ds .sl{display:inline!important;visibility:visible!important;opacity:1!important;width:auto!important;max-width:none!important;font-size:inherit!important;overflow:visible!important;text-align:start;flex:1 1 auto}
 body.in-dash #ds .sx,body.in-dash #ds [data-sbmode],body.in-dash #ds [data-compact]{display:none!important}
 body.in-dash #ds .gh::after{display:inline}
-body.in-dash #sbt{display:grid;place-items:center;position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + (var(--hh,64px) - 44px)/2);left:12px;right:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--sky);background:#fff;color:var(--navy);font:700 20px/1 Tajawal,sans-serif;box-shadow:0 6px 18px #1f2e5530;padding:0;transition:right .25s ease}
+body.in-dash #sbt{display:grid;place-items:center;position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + (var(--hh,64px) - 45px)/2);left:var(--xl,16px);right:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--sky);background:#fff;color:var(--navy);font:700 20px/1 Tajawal,sans-serif;box-shadow:0 6px 18px #1f2e5530;padding:0;transition:right .25s ease}
 @media(min-width:820px){body.in-dash:not(.sb-closed) #dash{padding-inline-start:calc(var(--sbw) + 24px)}}
 @media(max-width:819px){
  body.in-dash{--sbw:min(300px,80vw)}
@@ -2269,7 +2271,7 @@ const isOpen=()=>!B.classList.contains('sb-closed');
 const set=(open,save)=>{B.classList.toggle('sb-closed',!open);btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'إغلاق القائمة الجانبية':'فتح القائمة الجانبية');btn.textContent=open?'✕':'☰';if(save&&!mob()){try{localStorage.setItem('bk_sbc',open?'0':'1')}catch(e){}}};
 btn.addEventListener('click',()=>set(!isOpen(),1));bk.addEventListener('click',()=>set(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mob()&&isOpen())set(false)});
-const hh=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');
+const hh=()=>{const r=document.documentElement.style;r.setProperty('--hh',hd.offsetHeight+'px');const w=hd.querySelector('.w');if(w&&hd.offsetHeight){const b=w.getBoundingClientRect();r.setProperty('--xl',Math.round(b.left+(parseFloat(getComputedStyle(w).paddingLeft)||0))+'px')}};
 const sync=()=>{B.classList.toggle('in-dash',dash.classList.contains('on'));hh();setTimeout(hh,60)};
 new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});
 if(window.ResizeObserver)new ResizeObserver(hh).observe(hd);addEventListener('resize',hh);
