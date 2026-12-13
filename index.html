@@ -1980,7 +1980,7 @@ const xHash=()=>{const m=location.hash.match(/^#post-(.+)$/);if(m){go('posts');s
 const xAdm=()=>typeof AUTH!=='undefined'&&AUTH.role==='admin';
 const xLnk=l=>/^(https?:\/\/|mailto:)/i.test(l&&l.u||'');
 const xLinks=p=>Array.isArray(p.links)&&p.links.some(xLnk)?`<div class="xl">${p.links.filter(xLnk).map(l=>`<a class="btn s" href="${X(l.u)}" target="_blank" rel="noopener noreferrer">${X(l.t||l.u)}</a>`).join('')}</div>`:'';
-const paint=()=>{const V=P.filter(p=>p.audience!=='admin'||xAdm());pub.innerHTML=V.length?V.map(p=>`<div class="xp" id="post-${X(p.id)}" style="margin-bottom:12px"><h3>${X(p.title)}${p.audience==='admin'?' <span class="chip">للإدارة فقط</span>':''}</h3><p style="white-space:pre-line">${X(p.body||'')}</p>${p.image?`<img src="${X(p.image)}" alt="" loading="lazy" decoding="async">`:''}${xLinks(p)}${xp2Media(p)}<div class="xa"><button class="xb${XL().includes(p.id)?' on':''}" data-xlike="${X(p.id)}" aria-label="إعجاب"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.5 5c2 0 3.7 1.1 5.5 3 1.8-1.9 3.5-3 5.5-3C21 5 22.800 8.600 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg> <b>${LK[p.id]||0}</b></button><button class="xb" data-xshare="${X(p.id)}" data-xt="${X(p.title)}">مشاركة الرابط</button></div></div>`).join(''):'<p>لا توجد منشورات حتى الآن.</p>'};
+const paint=()=>{const V=P.filter(p=>p.audience!=='admin');pub.innerHTML=V.length?V.map(p=>`<div class="xp" id="post-${X(p.id)}" style="margin-bottom:12px"><h3>${X(p.title)}${p.audience==='admin'?' <span class="chip">للإدارة فقط</span>':''}</h3><p style="white-space:pre-line">${X(p.body||'')}</p>${p.image?`<img src="${X(p.image)}" alt="" loading="lazy" decoding="async">`:''}${xLinks(p)}${xp2Media(p)}<div class="xa"><button class="xb${XL().includes(p.id)?' on':''}" data-xlike="${X(p.id)}" aria-label="إعجاب"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.5 5c2 0 3.7 1.1 5.5 3 1.8-1.9 3.5-3 5.5-3C21 5 22.800 8.600 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg> <b>${LK[p.id]||0}</b></button><button class="xb" data-xshare="${X(p.id)}" data-xt="${X(p.title)}">مشاركة الرابط</button></div></div>`).join(''):'<p>لا توجد منشورات حتى الآن.</p>'};
 let xWas=xAdm();setInterval(()=>{const a=xAdm();if(a!==xWas){xWas=a;paint()}},1500);
 async function load(){if(!cloud())return;
  try{P=await get('site_posts?select=*&order=created_at.desc&limit=100');try{const r=await fetch(SUPA.url+'/rest/v1/rpc/post_like_counts',{method:'POST',headers:{...hd(),Prefer:'return=representation'},body:'{}'});LK={};(await r.json()).forEach(x=>LK[x.post_id]=+x.n)}catch(e){}
@@ -2003,7 +2003,7 @@ const xp2Row=l=>{l=l||{};return `<div class="xlr"><input name="lt" placeholder="
 const xp2Tab=()=>{const p=XP2.edit?P.find(x=>String(x.id)===String(XP2.edit)):null,adm=p&&p.audience==='admin';
  const links=p&&Array.isArray(p.links)&&p.links.length?p.links:[{}],M=p&&Array.isArray(p.media)?p.media:[];
  return `<form class="card" id="xpf2"><h3>${p?'تعديل المنشور':'منشور جديد'}</h3>
-<label>النشر</label><select name="aud"><option value="public"${adm?'':' selected'}>نشر للعموم</option><option value="admin"${adm?' selected':''}>نشر للإدارة</option></select>
+<label>النشر</label><select name="aud"><option value="public"${adm?'':' selected'}>نشر للعموم</option><option value="admin"${adm?' selected':''}>مسودة للإدارة (تُعاين ثم تُعتمد للنشر)</option></select>
 <label>العنوان</label><input name="title" required maxlength="200" value="${XA(p?p.title:'')}">
 <label>النص</label><textarea name="body" rows="5">${X(p?p.body||'':'')}</textarea>
 <label>صورة (اختياري، تُرفع بجودة عالية)</label>
@@ -2016,7 +2016,7 @@ ${M.length?`<label>المرفقات الحالية (أزل العلامة لحذ
 <p class="note">الحد الأقصى لحجم كل فيديو أو ملف ${xp2Size(XP2.max)}.</p>
 <p id="xp2s" class="note" role="status"></p>
 <p><button class="btn p">${p?'حفظ التعديلات':'نشر'}</button>${p?' <button type="button" class="btn s" data-xp2cancel="1">إلغاء التعديل</button>':''}</p></form>`
- +P.map(q=>{const nl=Array.isArray(q.links)?q.links.length:0,nm=Array.isArray(q.media)?q.media.length:0;
+ +P.filter(q=>q.audience!=='admin').map(q=>{const nl=Array.isArray(q.links)?q.links.length:0,nm=Array.isArray(q.media)?q.media.length:0;
   return `<div class="card top${p&&String(p.id)===String(q.id)?' xcur-on':''}"><b>${X(q.title)}</b> <span class="chip">${q.audience==='admin'?'للإدارة':'للعموم'}</span>${nl?` <span class="chip">${nl} رابط</span>`:''}${nm?` <span class="chip">${nm} مرفق</span>`:''} <button class="btn s" data-xp2edit="${XA(q.id)}">تعديل</button> <button class="btn s" data-xdel="${XA(q.id)}">حذف</button></div>`}).join('')};
 const xp2Up=(file,k,prog)=>new Promise((res,rej)=>{const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+xp2Ext(file.name),x=new XMLHttpRequest();
  x.open('POST',SUPA.url+'/storage/v1/object/post-media/'+path);x.setRequestHeader('apikey',SUPA.key);x.setRequestHeader('Authorization','Bearer '+(AUTH.t||SUPA.key));x.setRequestHeader('Content-Type',file.type||'application/octet-stream');x.setRequestHeader('x-upsert','true');
@@ -2049,8 +2049,18 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='xpf2')return;e.pr
   if(media.length||old.length)row.media=media;
   if(p){const r=await fetch(SUPA.url+'/rest/v1/site_posts?id=eq.'+encodeURIComponent(p.id),{method:'PATCH',headers:{...hd(),Prefer:'return=representation'},body:JSON.stringify(row)});if(!r.ok)throw await dbErr(r);const d=await r.json().catch(()=>[]);if(!Array.isArray(d)||!d.length)throw new Error('لم يُحفظ التعديل: لا توجد صلاحية تحديث على جدول المنشورات. شغّل ملف supabase_posts_media.sql');gone.forEach(xp2Del)}
   else await write('site_posts','POST',row);
-  const was=!!p;XP2.edit=null;await load();redraw();t(was?'حُفظت تعديلات المنشور':'نُشر المنشور');
+  const was=!!p,dr=row.audience==='admin';XP2.edit=null;await load();if(dr){dash('admin',xp2PrevIdx());t('حُفظ في «معاينة قبل النشر» بانتظار الاعتماد')}else{redraw();t(was?'حُفظت تعديلات المنشور':'نُشر المنشور')}
  }catch(x){const s=String(x&&x.message||x);say('');btn.disabled=false;t(/audience|links|media|column|schema/i.test(s)&&!/تعذّر رفع/.test(s)?'شغّل ملف supabase_posts_media.sql أولًا لتفعيل الروابط والمرفقات والتعديل':'تعذّر الحفظ: '+s)}});
+const xp2Card=p=>`<div class="xp" style="margin-bottom:12px"><h3>${X(p.title)}</h3><p style="white-space:pre-line">${X(p.body||'')}</p>${p.image?`<img src="${XA(p.image)}" alt="" loading="lazy" decoding="async">`:''}${xLinks(p)}${xp2Media(p)}</div>`;
+const xp2PrevIdx=()=>DASH.admin.p.findIndex(x=>x[0]=='معاينة قبل النشر');
+const xp2Prev=()=>{const D=P.filter(p=>p.audience==='admin');
+ return `<h3>منشورات بانتظار الاعتماد</h3><p class="note">تظهر هنا المنشورات المحفوظة للإدارة كما ستظهر في الصفحة العامة. اعتمدها لتُنشر للعموم.</p>`
+ +(D.length?D.map(p=>`<div class="card top xdr"><p><span class="chip">معاينة — للإدارة فقط</span></p>${xp2Card(p)}<p><button class="btn p" data-xp2ok="${XA(p.id)}">اعتماد ونشر للعموم</button> <button class="btn s" data-xp2edit="${XA(p.id)}">تعديل</button> <button class="btn s" data-xdel="${XA(p.id)}">حذف</button></p></div>`).join(''):em('لا توجد منشورات بانتظار الاعتماد.'))
+ +'<h3 style="margin-top:24px">البرامج غير المنشورة</h3>'};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-xp2ok]');if(!b)return;
+ if(!confirm('اعتماد المنشور ونشره للعموم؟'))return;b.disabled=true;
+ try{const r=await fetch(SUPA.url+'/rest/v1/site_posts?id=eq.'+encodeURIComponent(b.dataset.xp2ok),{method:'PATCH',headers:{...hd(),Prefer:'return=representation'},body:JSON.stringify({audience:'public'})});if(!r.ok)throw await dbErr(r);const d=await r.json().catch(()=>[]);if(!Array.isArray(d)||!d.length)throw new Error('لا توجد صلاحية تحديث على جدول المنشورات. شغّل ملف supabase_posts_media.sql');
+  await load();dash('admin',xp2PrevIdx());t('اعتُمد المنشور ونُشر للعموم')}catch(x){b.disabled=false;t('تعذّر الاعتماد: '+String(x&&x.message||x))}});
 const postsTab=()=>xp2Tab();
 const redraw=()=>dash('admin',DASH.admin.p.findIndex(x=>x[0]=='نشر منشور'));
 document.addEventListener('submit',async e=>{if(e.target.id!='xpf')return;e.preventDefault();const f=new FormData(e.target),im=f.get('img');
@@ -2069,6 +2079,7 @@ const names=()=>{setTimeout(async()=>{try{await v4LoadReg()}catch(e){}
 const A=DASH.admin.p,i=A.findIndex(x=>x[0]=='إدارة الدورات');
 if(i>=0){const f=A[i][1];A[i][1]=()=>f()+names()}
 A.splice(i+1,0,['نشر منشور',postsTab]);
+{const k=xp2PrevIdx();if(k>=0){const g=A[k][1];A[k][1]=()=>xp2Prev()+g()}}
 setTimeout(load,800);
 })();</script>
 <style id="bk-polish">
