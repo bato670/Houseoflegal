@@ -625,8 +625,8 @@ setTimeout(kill,rm?1200:3700)})();</script>
 <main id="main">
 <div class="pg on" id="home">
  <div class="w">
-  <div class="home-photo" role="img" aria-label="صورة من جامعة الإمام عبدالرحمن بن فيصل"></div>
- <div class="hero2"><div><h1>بيت الخبرات القانونية</h1><h2 class="gs">من الخبرة إلى التمكين… معرفة قانونية تلتقي بالممارسة المهنية.</h2><p id="ab0"></p><div class="hbt"><a class="hb1" href="https://whatsapp.com/channel/0029Vb8C8890QearJsuXxY2Z" target="_blank" rel="noopener" tabindex="0">انضم إلى مجتمعنا</a><a class="hb2" data-go="courses" tabindex="0">استكشف الدورات والبرامج</a><span class="hb-arrows" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+  <div class="home-photo"><h2 class="gs">من الخبرة إلى التمكين… معرفة قانونية تلتقي بالممارسة المهنية.</h2></div>
+ <div class="hero2"><div><h1>بيت الخبرات القانونية</h1><p id="ab0"></p><div class="hbt"><a class="hb1" href="https://whatsapp.com/channel/0029Vb8C8890QearJsuXxY2Z" target="_blank" rel="noopener" tabindex="0">انضم إلى مجتمعنا</a><a class="hb2" data-go="courses" tabindex="0">استكشف الدورات والبرامج</a><span class="hb-arrows" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
   <div class="hg"><div class="hc t ad" style="--i:var(--ad)" data-lb="1" role="button" tabindex="0" aria-label="عرض إعلان البرنامج القادم كاملًا"><div class="hbd"><span data-i="calendar"></span>برنامج قادم</div></div></div></div>
   <div class="kp" id="stats"></div>
   <figure class="campus" style="--i:var(--hero)"><figcaption><b>في رحاب جامعة الإمام عبدالرحمن بن فيصل</b><span>برامجنا وشراكاتنا تنطلق من بيئة أكاديمية متكاملة</span></figcaption></figure>
@@ -1993,6 +1993,9 @@ input,select,textarea{border-radius:12px;font:inherit;max-width:100%}
 #about .ab-vm .card,#about .ab-split{padding:20px 22px}
 @media(min-width:760px){#about .ab-txt{display:flex;flex-direction:column;justify-content:center}}
 /* واجهة: الصورة ثم النص */
+#home .home-photo{border:0;background-repeat:no-repeat;display:flex;align-items:flex-end;isolation:isolate}
+#home .home-photo::after{z-index:-1}
+#home .home-photo h2.gs{margin:0 20px 22px;color:#fff;font-size:clamp(17px,3.2vw,28px);line-height:1.6;text-shadow:0 2px 8px #0009}
 .home-photo{position:relative;overflow:hidden}
 .home-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#162243e6,#16224322 65%);pointer-events:none}
 .home-photo{width:100%;aspect-ratio:2/1;max-height:440px;margin-top:18px;border-radius:22px;border-top:4px solid #af9862;background:var(--hero) center/cover}
