@@ -565,17 +565,28 @@ h1,h2,h3,h4,.hd h2,.poster h3,.brand b{font-family:"IBM Plex Sans Arabic",Tajawa
 .ex-c:hover .why-i,.why-c:hover .why-i{background:var(--blue);color:#fff}
 </style>
 <style id="x-actions">.xa{display:flex;gap:8px;margin-top:10px}.xb{border:1px solid var(--sky);background:#fff;color:var(--navy);border-radius:99px;padding:6px 14px;font:700 14px Tajawal,sans-serif;cursor:pointer}.xb.on{background:var(--navy);color:#fff;border-color:var(--navy)}.xb b{font-weight:700;margin-inline-start:4px}</style><style id="side-mini">
-/* الشريط الجانبي المصغّر: أيقونات فقط ويتوسع عند اللمس أو التمرير */
-.side .sl{display:none}.side button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.side button svg{margin:0!important;flex:none}
-.side .sx{background:var(--sky);color:var(--navy);border-color:var(--sky);font-weight:800}
-.side.ex .sl{display:inline}.side.ex button{justify-content:flex-start}
-@media(hover:hover){.side:hover .sl{display:inline}.side:hover button{justify-content:flex-start}}
-@media(min-width:820px){
- .dash{grid-template-columns:68px 1fr!important}
- .side{width:68px;justify-self:start;align-self:start;position:sticky;top:90px;overflow:visible;transition:width .2s}
- .side button{padding:11px 0;justify-content:center}
- .side.ex,.side:hover{width:250px;z-index:30;background:#fff;border-radius:18px;padding:8px;box-shadow:0 16px 40px #1f2e5533}
- .side.ex button,.side:hover button{padding:10px 14px}
+/* شريط جانبي ثابت على اليمين داخل لوحة الإدارة، قابل للفتح والإغلاق */
+#sbt,#sbb{display:none}
+body.in-dash{--sbw:272px}
+/* داخل لوحة الإدارة: إخفاء كل ما يخص واجهة الموقع (الهيدر كاملًا، فتات الخبز، الإشعارات العامة، الفوتر، مساعد الشات، زر الصعود) */
+body.in-dash header,body.in-dash nav#nav,body.in-dash #mb,body.in-dash .mm,body.in-dash #bc,body.in-dash #np,body.in-dash footer.ft,body.in-dash #bot,body.in-dash #up,body.in-dash .skip{display:none!important}
+body.in-dash #bc{min-height:0!important}
+body.in-dash #dash.pg.on{animation:none!important}
+body.in-dash #dash .dash{display:block!important;grid-template-columns:1fr!important;padding-top:64px}
+body.in-dash #ds{position:fixed!important;top:calc(var(--hh,96px) + env(safe-area-inset-top,0px))!important;bottom:0!important;right:0!important;left:auto!important;width:var(--sbw)!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:6px;padding:12px 10px 90px!important;overflow-y:auto!important;overflow-x:hidden!important;background:#fff!important;border-radius:0!important;border-left:1px solid var(--line);box-shadow:-10px 0 28px #1f2e5518!important;z-index:45;transition:transform .25s ease,visibility 0s;scrollbar-width:thin}
+body.in-dash.sb-closed #ds{transform:translateX(105%);visibility:hidden;box-shadow:none!important;transition:transform .25s ease,visibility 0s .25s}
+body.in-dash #ds button{width:100%;justify-content:flex-start!important;text-align:start;padding:10px 14px!important;display:inline-flex;align-items:center;gap:8px}
+body.in-dash #ds button svg{margin:0!important;flex:none}
+/* عناصر الشريط الجانبي: تظهر دائمًا بأسمائها (لا وضع أيقونات فقط) */
+body.in-dash #ds .sl{display:inline!important;visibility:visible!important;opacity:1!important;width:auto!important;max-width:none!important;font-size:inherit!important;overflow:visible!important;text-align:start;flex:1 1 auto}
+body.in-dash #ds .sx,body.in-dash #ds [data-sbmode],body.in-dash #ds [data-compact]{display:none!important}
+body.in-dash #ds .gh::after{display:inline}
+body.in-dash #sbt{display:grid;place-items:center;position:fixed;z-index:46;top:calc(var(--hh,96px) + env(safe-area-inset-top,0px) + 10px);right:calc(var(--sbw) + 10px);width:44px;height:44px;border-radius:50%;border:1px solid var(--sky);background:#fff;color:var(--navy);font:700 20px/1 Tajawal,sans-serif;box-shadow:0 6px 18px #1f2e5530;padding:0;transition:right .25s ease}
+body.in-dash.sb-closed #sbt{right:10px}
+@media(min-width:820px){body.in-dash:not(.sb-closed) #dash{padding-inline-start:calc(var(--sbw) + 24px)}}
+@media(max-width:819px){
+ body.in-dash{--sbw:min(300px,80vw)}
+ body.in-dash:not(.sb-closed) #sbb{display:block;position:fixed;inset:0;background:#0a1a3c66;z-index:44}
 }
 </style>
 </head>
@@ -2039,14 +2050,11 @@ input,select,textarea{border-radius:12px;font:inherit;max-width:100%}
 .xl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.xl a{text-decoration:none}
 </style>
 <script>(()=>{const ds=document.querySelector('#ds');if(!ds||typeof I!=='function')return;
-const IC=[[/شهاد/,'award'],[/استشار|الطلبات/,'inbox'],[/تذكير|تنبيه/,'bell'],[/شريك|شركاء/,'users'],[/ملف|اهتمام|حساب/,'user'],[/مرفق|منشور|نبذ/,'file'],[/تقييم/,'heart'],[/شات|رد/,'chat'],[/دورات|برامج|معاينة/,'book']];
+const IC=[[/بريد/,'inbox'],[/حضور/,'check'],[/فريق/,'users'],[/شهاد/,'award'],[/استشار|الطلبات/,'inbox'],[/تذكير|تنبيه/,'bell'],[/شريك|شركاء/,'users'],[/ملف|اهتمام|حساب/,'user'],[/مرفق|منشور|نبذ/,'file'],[/تقييم/,'heart'],[/شات|رد/,'chat'],[/دورات|برامج|معاينة/,'book']];
 let busy=0;const dec=()=>{if(busy)return;busy=1;try{
  ds.querySelectorAll('button:not(.sx)').forEach(b=>{if(b.dataset.m)return;b.dataset.m=1;const n=b.textContent.trim(),k=(IC.find(x=>x[0].test(n))||[0,'sliders'])[1];b.title=n;b.innerHTML=I(k,20)+'<span class="sl">'+n+'</span>'});
- if(!ds.querySelector('.sx')){const x=document.createElement('button');x.type='button';x.className='sx';x.setAttribute('aria-label','توسيع القائمة');x.innerHTML='<span aria-hidden="true">☰</span><span class="sl">القائمة</span>';ds.prepend(x)}
 }finally{busy=0}};
 new MutationObserver(dec).observe(ds,{childList:true});dec();
-ds.addEventListener('click',e=>{if(e.target.closest('.sx')){ds.classList.toggle('ex');return}if(e.target.closest('[data-d]'))setTimeout(()=>ds.classList.remove('ex'),50)});
-document.addEventListener('click',e=>{if(!e.target.closest('#ds'))ds.classList.remove('ex')});
 })();</script>
 <script>
 const rvStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
@@ -2148,7 +2156,7 @@ let n=0,tries=0;const timer=setInterval(()=>{n++;
  clearInterval(timer);
  if(saved&&!document.querySelector('#dash.on'))dash(saved[0],saved[1])},500);
 })();</script>
-<style>#ds .grp{display:flex;flex-direction:inherit;gap:6px}#ds .grp[hidden]{display:none}#ds .grp button{margin-inline-start:10px;background:#f1f4fb}#ds .grp button.on{background:var(--navy);color:#fff}#ds .gh::after{content:'▾';margin-inline-start:auto;display:none}#ds.ex .gh::after,#ds:hover .gh::after{display:inline}#ds .gh.has{border-color:var(--navy);border-width:2px}</style>
+<style>#ds .grp{display:flex;flex-direction:inherit;gap:6px}#ds .grp[hidden]{display:none}#ds .grp button{margin-inline-start:10px;background:#f1f4fb}#ds .grp button.on{background:var(--navy);color:#fff}#ds .gh::after{content:'▾';margin-inline-start:auto;display:inline}#ds .gh[aria-expanded=true]::after{content:'▴'}#ds .gh.has{border-color:var(--navy);border-width:2px}</style>
 <script>(()=>{
 const extra='المسجلون في الدورات';
 if(!DASH.admin.p.some(x=>x[0]===extra))DASH.admin.p.push([extra,()=>{const L=DB.en.filter(e=>e.st!=='cancelled');return L.length?tb(['البرنامج','المشترك','البريد','الحالة','تاريخ التسجيل'],[...L].sort((a,b)=>String(a.c).localeCompare(String(b.c))).map(e=>{const u=UU(e.u);return [X(CC(e.c).t),X(u.name),X(u.email),ES[e.st]||'',fd(e.at)]})):em('لا يوجد مسجلون بعد.')}]);
@@ -2178,7 +2186,7 @@ function build(){
   const h=box.firstChild.cloneNode(true);['data-d','data-i','data-m'].forEach(a=>h.removeAttribute(a));h.type='button';
   h.className='gh'+(x.some(y=>y[0]===an)?' has':'');h.title=name;h.setAttribute('aria-expanded',open===name);
   const l=h.querySelector('.sl');if(l)l.textContent=name;
-  h.onclick=ev=>{ev.stopPropagation();open=open===name?null:name;box.hidden=open!==name;h.setAttribute('aria-expanded',!box.hidden);if(!box.hidden)side.classList.add('ex')};
+  h.onclick=ev=>{ev.stopPropagation();open=open===name?null:name;box.hidden=open!==name;h.setAttribute('aria-expanded',!box.hidden)};
   f.append(h,box);
  }
  flat.forEach(b=>{if(!used.has(DASH.admin.p[+b.dataset.i][0]))f.append(b.cloneNode(true))});
@@ -2186,6 +2194,23 @@ function build(){
  side.insertBefore(f,out);if(obs)obs.takeRecords();
 }
 const side=document.querySelector('#ds');if(side){obs=new MutationObserver(build);obs.observe(side,{childList:true});build()}
+})();</script>
+<script>(()=>{
+const B=document.body,dash=document.getElementById('dash'),hd=document.querySelector('header'),ds=document.getElementById('ds');if(!dash||!ds||!hd)return;
+const mob=()=>matchMedia('(max-width:819px)').matches;
+const btn=document.createElement('button');btn.id='sbt';btn.type='button';btn.setAttribute('aria-controls','ds');
+const bk=document.createElement('div');bk.id='sbb';B.append(btn,bk);
+const isOpen=()=>!B.classList.contains('sb-closed');
+const set=(open,save)=>{B.classList.toggle('sb-closed',!open);btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'إغلاق القائمة الجانبية':'فتح القائمة الجانبية');btn.textContent=open?'✕':'☰';if(save&&!mob()){try{localStorage.setItem('bk_sbc',open?'0':'1')}catch(e){}}};
+btn.addEventListener('click',()=>set(!isOpen(),1));bk.addEventListener('click',()=>set(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mob()&&isOpen())set(false)});
+const hh=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');
+const sync=()=>{B.classList.toggle('in-dash',dash.classList.contains('on'));hh();setTimeout(hh,60)};
+new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});
+if(window.ResizeObserver)new ResizeObserver(hh).observe(hd);addEventListener('resize',hh);
+let init=true;try{init=localStorage.getItem('bk_sbc')!=='1'}catch(e){}
+set(mob()?false:init);sync();
+ds.addEventListener('click',e=>{if(mob()&&e.target.closest('[data-d]'))setTimeout(()=>set(false),60)});
 })();</script>
 </body>
 </html>
