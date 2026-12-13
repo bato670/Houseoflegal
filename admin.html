@@ -523,15 +523,18 @@ h1,h2,h3,h4,.hd h2,.poster h3,.brand b{font-family:"IBM Plex Sans Arabic",Tajawa
 /* شريط جانبي ثابت على اليمين داخل لوحة الإدارة، قابل للفتح والإغلاق */
 #sbt,#sbb{display:none}
 body.in-dash{--sbw:272px}
-body.in-dash nav#nav,body.in-dash #mb,body.in-dash .mm{display:none!important}
+/* داخل لوحة الإدارة: إخفاء كل ما يخص واجهة الموقع (الهيدر كاملًا، فتات الخبز، الإشعارات العامة، الفوتر، مساعد الشات، زر الصعود) */
+body.in-dash header,body.in-dash nav#nav,body.in-dash #mb,body.in-dash .mm,body.in-dash #bc,body.in-dash #np,body.in-dash footer.ft,body.in-dash #bot,body.in-dash #up,body.in-dash .skip{display:none!important}
+body.in-dash #bc{min-height:0!important}
 body.in-dash #dash.pg.on{animation:none!important}
-body.in-dash #dash .dash{display:block!important;grid-template-columns:1fr!important;padding-top:10px}
+body.in-dash #dash .dash{display:block!important;grid-template-columns:1fr!important;padding-top:64px}
 body.in-dash #ds{position:fixed!important;top:calc(var(--hh,96px) + env(safe-area-inset-top,0px))!important;bottom:0!important;right:0!important;left:auto!important;width:var(--sbw)!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:6px;padding:12px 10px 90px!important;overflow-y:auto!important;overflow-x:hidden!important;background:#fff!important;border-radius:0!important;border-left:1px solid var(--line);box-shadow:-10px 0 28px #1f2e5518!important;z-index:45;transition:transform .25s ease,visibility 0s;scrollbar-width:thin}
 body.in-dash.sb-closed #ds{transform:translateX(105%);visibility:hidden;box-shadow:none!important;transition:transform .25s ease,visibility 0s .25s}
 body.in-dash #ds button{width:100%;justify-content:flex-start!important;text-align:start;padding:10px 14px!important;display:inline-flex;align-items:center;gap:8px}
 body.in-dash #ds button svg{margin:0!important;flex:none}
-body.in-dash #ds .sl{display:inline!important}
-body.in-dash #ds .sx{display:none!important}
+/* عناصر الشريط الجانبي: تظهر دائمًا بأسمائها (لا وضع أيقونات فقط) */
+body.in-dash #ds .sl{display:inline!important;visibility:visible!important;opacity:1!important;width:auto!important;max-width:none!important;font-size:inherit!important;overflow:visible!important;text-align:start;flex:1 1 auto}
+body.in-dash #ds .sx,body.in-dash #ds [data-sbmode],body.in-dash #ds [data-compact]{display:none!important}
 body.in-dash #ds .gh::after{display:inline}
 body.in-dash #sbt{display:grid;place-items:center;position:fixed;z-index:46;top:calc(var(--hh,96px) + env(safe-area-inset-top,0px) + 10px);right:calc(var(--sbw) + 10px);width:44px;height:44px;border-radius:50%;border:1px solid var(--sky);background:#fff;color:var(--navy);font:700 20px/1 Tajawal,sans-serif;box-shadow:0 6px 18px #1f2e5530;padding:0;transition:right .25s ease}
 body.in-dash.sb-closed #sbt{right:10px}
