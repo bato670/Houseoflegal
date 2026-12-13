@@ -1948,9 +1948,14 @@ document.addEventListener('click',async e=>{
  if(l){const id=l.dataset.xlike;l.disabled=true;try{const r=await fetch(SUPA.url+'/rest/v1/rpc/toggle_post_like',{method:'POST',headers:hd(),body:JSON.stringify({p_post:id,p_device:XD()})});if(!r.ok)throw 0;const d=await r.json();l.querySelector('b').textContent=d.count;l.classList.toggle('on',d.liked);try{const a=XL().filter(x=>x!==id);if(d.liked)a.push(id);localStorage.setItem('xliked',JSON.stringify(a))}catch(x){}}catch(x){t('تعذّر تسجيل الإعجاب')}l.disabled=false}
  if(s){const u=location.origin+location.pathname+'#post-'+s.dataset.xshare;try{if(navigator.share){await navigator.share({title:s.dataset.xt,url:u})}else{await navigator.clipboard.writeText(u);t('نُسخ رابط المنشور')}}catch(x){}}});
 const xHash=()=>{const m=location.hash.match(/^#post-(.+)$/);if(m){go('posts');setTimeout(()=>{const el=document.getElementById('post-'+m[1]);if(el)el.scrollIntoView({block:'center'})},400)}};
+const xAdm=()=>typeof AUTH!=='undefined'&&AUTH.role==='admin';
+const xLnk=l=>/^(https?:\/\/|mailto:)/i.test(l&&l.u||'');
+const xLinks=p=>Array.isArray(p.links)&&p.links.some(xLnk)?`<div class="xl">${p.links.filter(xLnk).map(l=>`<a class="btn s" href="${X(l.u)}" target="_blank" rel="noopener noreferrer">${X(l.t||l.u)}</a>`).join('')}</div>`:'';
+const paint=()=>{const V=P.filter(p=>p.audience!=='admin'||xAdm());pub.innerHTML=V.length?V.map(p=>`<div class="xp" id="post-${X(p.id)}" style="margin-bottom:12px"><h3>${X(p.title)}${p.audience==='admin'?' <span class="chip">للإدارة فقط</span>':''}</h3><p style="white-space:pre-line">${X(p.body||'')}</p>${p.image?`<img src="${X(p.image)}" alt="" loading="lazy" decoding="async">`:''}${xLinks(p)}<div class="xa"><button class="xb${XL().includes(p.id)?' on':''}" data-xlike="${X(p.id)}" aria-label="إعجاب">♥ <b>${LK[p.id]||0}</b></button><button class="xb" data-xshare="${X(p.id)}" data-xt="${X(p.title)}">مشاركة الرابط</button></div></div>`).join(''):'<p>لا توجد منشورات حتى الآن.</p>'};
+let xWas=xAdm();setInterval(()=>{const a=xAdm();if(a!==xWas){xWas=a;paint()}},1500);
 async function load(){if(!cloud())return;
  try{P=await get('site_posts?select=*&order=created_at.desc&limit=30');try{const r=await fetch(SUPA.url+'/rest/v1/rpc/post_like_counts',{method:'POST',headers:hd(),body:'{}'});LK={};(await r.json()).forEach(x=>LK[x.post_id]=+x.n)}catch(e){}
-  pub.innerHTML=P.length?P.map(p=>`<div class="xp" id="post-${X(p.id)}" style="margin-bottom:12px"><h3>${X(p.title)}</h3><p style="white-space:pre-line">${X(p.body||'')}</p>${p.image?`<img src="${X(p.image)}" alt="">`:''}<div class="xa"><button class="xb${XL().includes(p.id)?' on':''}" data-xlike="${X(p.id)}" aria-label="إعجاب">♥ <b>${LK[p.id]||0}</b></button><button class="xb" data-xshare="${X(p.id)}" data-xt="${X(p.title)}">مشاركة الرابط</button></div></div>`).join(''):'<p>لا توجد منشورات حتى الآن.</p>'}catch(e){pub.textContent='تعذّر تحميل المنشورات. تأكدي من تشغيل ملف supabase.sql.'};xHash()
+  paint()}catch(e){pub.textContent='تعذّر تحميل المنشورات. تأكدي من تشغيل ملف supabase.sql.'};xHash()
  try{const r=await get('site_content?key=eq.team&select=data');if(r[0]){TM=r[0].data;build()}}catch(e){}}
 window.tmCloud=()=>cloud()&&write('site_content?on_conflict=key','POST',{key:'team',data:TM}).then(()=>t('حُفظ الفريق في Supabase')).catch(e=>t('تعذّر حفظ الفريق: '+e));
 
@@ -2012,7 +2017,10 @@ input,select,textarea{border-radius:12px;font:inherit;max-width:100%}
 .pg .why-h h2{border:0;padding:0;display:flex;align-items:center;justify-content:center;gap:12px}
 .pg .why-h h2::before{content:"";width:44px;height:40px;flex:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='420 190 740 660'><polygon fill='%23AF9862' points='793,204 499,397 499,492 793,289'/><polygon fill='%23D8C79A' points='793,204 1076,394 1076,492 793,289'/><polygon fill='%23AF9862' points='793,380 433,598 586,775 586,695 514,617 793,450'/><polygon fill='%23D8C79A' points='793,380 1141,600 990,775 985,698 1056,616 793,450'/><polygon fill='%23AF9862' points='670,605 730,567 730,834 670,834'/><polygon fill='%23AF9862' points='838,567 904,605 904,834 838,834'/></svg>") center/contain no-repeat}
 </style>
-<style>.hd h2[data-xi]::before{display:none!important}</style>
+<style>.hd h2[data-xi]::before{display:none!important}
+.xp img{display:block;max-width:100%;height:auto;border-radius:14px;margin-top:10px}
+.xl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.xl a{text-decoration:none}
+</style>
 <script>(()=>{const ds=document.querySelector('#ds');if(!ds||typeof I!=='function')return;
 const IC=[[/شهاد/,'award'],[/استشار|الطلبات/,'inbox'],[/تذكير|تنبيه/,'bell'],[/شريك|شركاء/,'users'],[/ملف|اهتمام|حساب/,'user'],[/مرفق|منشور|نبذ/,'file'],[/تقييم/,'heart'],[/شات|رد/,'chat'],[/دورات|برامج|معاينة/,'book']];
 let busy=0;const dec=()=>{if(busy)return;busy=1;try{
