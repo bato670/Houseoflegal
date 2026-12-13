@@ -521,7 +521,7 @@ h1,h2,h3,h4,.hd h2,.poster h3,.brand b{font-family:"IBM Plex Sans Arabic",Tajawa
 </style>
 <style id="x-actions">.xa{display:flex;gap:8px;margin-top:10px}.xb{border:1px solid var(--sky);background:#fff;color:var(--navy);border-radius:99px;padding:6px 14px;font:700 14px Tajawal,sans-serif;cursor:pointer}.xb.on{background:var(--navy);color:#fff;border-color:var(--navy)}.xb b{font-weight:700;margin-inline-start:4px}</style><style id="side-mini">
 /* شريط جانبي ثابت على اليمين داخل لوحة الإدارة، قابل للفتح والإغلاق */
-#sbt,#sbb{display:none}
+#sbtog,#sbb{display:none}
 body.in-dash{--sbw:272px}
 /* داخل لوحة الإدارة: إخفاء كل ما يخص واجهة الموقع (الهيدر كاملًا، فتات الخبز، الإشعارات العامة، الفوتر، مساعد الشات، زر الصعود) */
 body.in-dash nav#nav,body.in-dash #mb,body.in-dash .mm,body.in-dash #bc,body.in-dash footer.ft,body.in-dash #bot,body.in-dash #up,body.in-dash .skip{display:none!important}
@@ -541,7 +541,7 @@ body.in-dash #ds button svg{margin:0!important;flex:none}
 body.in-dash #ds .sl{display:inline!important;visibility:visible!important;opacity:1!important;width:auto!important;max-width:none!important;font-size:inherit!important;overflow:visible!important;text-align:start;flex:1 1 auto}
 body.in-dash #ds .sx,body.in-dash #ds [data-sbmode],body.in-dash #ds [data-compact]{display:none!important}
 body.in-dash #ds .gh::after{display:inline}
-body.in-dash #sbt{display:grid;place-items:center;position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + (var(--hh,64px) - 45px)/2);left:var(--xl,16px);right:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--sky);background:#fff;color:var(--navy);font:700 20px/1 Tajawal,sans-serif;box-shadow:0 6px 18px #1f2e5530;padding:0;transition:right .25s ease}
+body.in-dash #sbtog{display:grid;place-items:center;position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + (var(--hh,64px) - 45px)/2);left:var(--xl,16px);right:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--sky);background:#fff;color:var(--navy);font:700 20px/1 Tajawal,sans-serif;box-shadow:0 6px 18px #1f2e5530;padding:0;transition:right .25s ease}
 @media(min-width:820px){body.in-dash:not(.sb-closed) #dash{padding-inline-start:calc(var(--sbw) + 24px)}}
 @media(max-width:819px){
  body.in-dash{--sbw:min(300px,80vw)}
@@ -2457,7 +2457,7 @@ const side=document.querySelector('#ds');if(side){obs=new MutationObserver(build
 <script>(()=>{
 const B=document.body,dash=document.getElementById('dash'),hd=document.querySelector('header'),ds=document.getElementById('ds');if(!dash||!ds||!hd)return;
 const mob=()=>matchMedia('(max-width:819px)').matches;
-const btn=document.createElement('button');btn.id='sbt';btn.type='button';btn.setAttribute('aria-controls','ds');
+const btn=document.createElement('button');btn.id='sbtog';btn.type='button';btn.setAttribute('aria-controls','ds');
 const bk=document.createElement('div');bk.id='sbb';B.append(btn,bk);
 const isOpen=()=>!B.classList.contains('sb-closed');
 const set=(open,save)=>{B.classList.toggle('sb-closed',!open);btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'إغلاق القائمة الجانبية':'فتح القائمة الجانبية');btn.textContent=open?'✕':'☰';if(save&&!mob()){try{localStorage.setItem('bk_sbc',open?'0':'1')}catch(e){}}};
