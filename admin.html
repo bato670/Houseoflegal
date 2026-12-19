@@ -2041,10 +2041,16 @@ globe:['موقع',[['M8 32a24 24 0 1 0 48 0a24 24 0 1 0-48 0','a'],['M32 8c-10 1
 court:['محكمة',[['M8 24L32 8l24 16z','b'],['M14 28v22M26 28v22M38 28v22M50 28v22M8 54h48','a']]],
 phone:['جوال',[['M20 6h24a4 4 0 0 1 4 4v44a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4zM16 14h32M16 44h32','a'],['M28 50h8','b']]],
 check:['اعتماد',[['M8 32a24 24 0 1 0 48 0a24 24 0 1 0-48 0','a'],['M20 33l8 8 16-17','b']]]};
+PSBG.meet=PSBG.tall;PST.meet={w:1080,h:1920,n:'طولي — لقاء متخصص'};
 const NV='#1F2E55',GD='#AF9862',GDK='#8c7840',CR='#F8F1E4';
 let PS={tpl:'tall',items:[],sel:null,id:null,ph:null,phFile:null,phPath:null,font:'Tajawal',cf:[],bgc:{},tm:0,date:'',link:'',rows:null,drag:null,busy:0,logo:null},PSN=1;
 const nid=()=>'i'+(PSN++)+Math.random().toString(36).slice(2,5);
 function psDef(tp){const T=o=>Object.assign({id:nid()},o);
+ if(tp=='meet'){return[T({k:'photo',ro:'photo',x:270,y:565,rad:125,zoom:1,oy:0}),T({k:'pill',ro:'gn',x:270,y:733,t:'د. اسم الضيف',sz:44,wt:800,col:'#FFFFFF',fill:NV,sh:1,stroke:GD,maxW:440}),T({k:'pill',ro:'gt',x:270,y:807,t:'محامٍ ومحكّم ومستشار قانوني',sz:30,wt:500,col:NV,fill:CR,sh:1,stroke:'#D9C9A0',maxW:440}),
+  T({k:'text',ro:'sub',x:540,y:1190,t:'على نظام المعاملات التجارية',sz:58,wt:700,col:NV,al:'c',w:960}),T({k:'text',ro:'title',x:540,y:1035,t:'إضاءات',sz:140,wt:900,col:NV,al:'c',eq:'sub',eqMax:215}),
+  T({k:'icon',ro:'dateic',icon:'calendar',x:930,y:1335,sz:72,ia:NV,ib:NV}),T({k:'text',ro:'date',x:884,y:1335,t:'الثلاثاء 17 نوفمبر',sz:42,wt:600,col:'#44506B',al:'r'}),
+  T({k:'icon',ro:'timeic',icon:'clock',x:420,y:1335,sz:72,ia:NV,ib:NV}),T({k:'text',ro:'time',x:374,y:1335,t:'8:00 مساءً',sz:42,wt:600,col:'#44506B',al:'r'}),
+  T({k:'qr',ro:'qr',x:216,y:1584,sz:165,nolabel:1,fill:'gold',sh:1,link:''}),T({k:'pill',ro:'btn',x:483,y:1574,t:'للتسجيل',sz:52,wt:800,col:NV,fill:'gold',sh:1,stroke:'',maxW:340})]}
  if(tp=='wide')return[T({k:'logo',ro:'logo',x:1700,y:190,w:250}),T({k:'pill',ro:'tag',x:960,y:330,t:'لقاء متخصص',sz:50,wt:700,col:NV,fill:CR,stroke:GD}),T({k:'text',ro:'title',x:960,y:480,t:'إضاءات',sz:170,wt:900,col:NV,al:'c'}),T({k:'text',ro:'sub',x:960,y:610,t:'على نظام المعاملات التجارية',sz:70,wt:700,col:NV,al:'c',w:1500}),
   T({k:'card',ro:'date',x:1290,y:830,w:500,h:200,icon:'calendar',label:'اليوم والتاريخ',t:'الثلاثاء 17 نوفمبر',sz:44}),T({k:'card',ro:'time',x:780,y:830,w:480,h:200,icon:'clock',label:'الوقت',t:'8:00 مساءً',sz:48}),T({k:'card',ro:'place',x:270,y:830,w:460,h:200,icon:'pin',label:'المكان',t:'عن بُعد',sz:44}),
   T({k:'photo',ro:'photo',x:300,y:1140,rad:140,zoom:1,oy:0}),T({k:'pill',ro:'gn',x:860,y:1090,t:'د. اسم الضيف',sz:56,wt:800,col:NV,fill:CR,stroke:GD}),T({k:'pill',ro:'gt',x:860,y:1190,t:'محامٍ ومحكّم ومستشار قانوني',sz:36,wt:500,col:NV,fill:CR,stroke:'',maxW:800})];
@@ -2067,12 +2073,15 @@ return `<div class="ps-w ${PS.tpl=='wide'?'wide':''}"><div class="ps-main"><div 
 <div class="ps-side"><div class="card top"><h3>القالب والخط</h3><div class="ps-g"><div><label>القالب</label><select id="ps_tpl">${Object.keys(PST).map(k=>`<option value="${k}" ${k==PS.tpl?'selected':''}>${PST[k].n}</option>`).join('')}</select></div><div><label>الخط</label><select id="ps_font"></select></div></div>
 <div style="margin-top:10px"><label>رفع خط جديد (TTF / OTF / WOFF2) ويُحفظ للاستخدام لاحقًا</label><input id="ps_fontfile" type="file" accept=".ttf,.otf,.woff,.woff2"></div></div>
 <div class="card" style="margin-top:12px"><h3>تعبئة سريعة</h3><div class="ps-g"><div><label>التاريخ (يُكتب تلقائيًا في بطاقة التاريخ)</label><input id="ps_date" type="date" value="${XA(PS.date)}"></div><div><label>رابط التسجيل (رمز QR)</label><input id="ps_link" dir="ltr" placeholder="https://" value="${XA(PS.link)}"></div></div>
-<div style="margin-top:10px"><label>صورة الضيف</label><input id="ps_photo" type="file" accept="image/*"></div></div>
+<div id="ps_qf" class="ps-g" style="margin-top:10px"></div>
+<div style="margin-top:10px"><label>صورة الضيف (تظهر أعلى التصميم فوق الاسم)</label><input id="ps_photo" type="file" accept="image/*"></div></div>
 <div class="card" style="margin-top:12px"><h3>إضافة عناصر</h3><div class="tools"><button class="btn s" data-ps="addtext">+ نص</button><button class="btn s" data-ps="addpill">+ إطار نص</button><button class="btn s" data-ps="addcard">+ بطاقة معلومات</button><button class="btn s" data-ps="addlogo">+ الشعار</button></div>
 <p class="src" style="margin-top:8px">رموز مرسومة بخطوط (اضغط لإضافتها، ثم غيّر ألوانها من الخصائص):</p><div class="ps-ics">${Object.keys(PSIC).map(k=>`<button class="ps-ic" data-ps="addic" data-ic="${k}" title="${PSIC[k][0]}">${psIconSvg(k,NV,GD)}<small>${PSIC[k][0]}</small></button>`).join('')}</div></div>
 <div class="card" style="margin-top:12px" id="ps_prop"></div>
 <div class="card" style="margin-top:12px"><h3>المنشورات المحفوظة</h3><div id="ps_list"><p class="src">جارٍ التحميل…</p></div></div></div></div>`}
-function psPanel(){const el=document.querySelector('#ps_prop');if(!el)return;const it=psSel();
+const PSQF=[['gn','اسم مقدم اللقاء'],['gt','خبرة مقدم اللقاء'],['title','العنوان'],['sub','العنوان الفرعي'],['date','التاريخ (نص)'],['time','الوقت'],['btn','نص زر التسجيل']];
+function psQf(){const q=document.querySelector('#ps_qf');if(!q)return;const a=document.activeElement;if(a&&q.contains(a)&&a.tagName=='INPUT')return;q.innerHTML=PSQF.map(([r,l])=>{const it=PS.items.find(i=>i.ro==r&&i.t!=null);return it?`<div><label>${l}</label><input data-psq="${r}" value="${XA(it.t)}"></div>`:''}).join('')}
+function psPanel(){psQf();const el=document.querySelector('#ps_prop');if(!el)return;const it=psSel();
  if(!it){el.innerHTML='<h3>الخصائص</h3><p class="src">حدّد عنصرًا على التصميم لتعديل خصائصه.</p>';return}
  const R=(k,l,mn,mx,st)=>`<div><label>${l}</label><input type="range" data-pp="${k}" min="${mn}" max="${mx}" step="${st||1}" value="${it[k]??mn}"></div>`,C=(k,l)=>`<div><label>${l}</label><input type="color" data-pp="${k}" value="${(it[k]&&/^#[0-9a-f]{6}$/i.test(it[k]))?it[k]:'#ffffff'}"></div>`;
  const W=`<div><label>سُمك الخط</label><select data-pp="wt">${[400,500,700,800,900].map(w=>`<option ${w==it.wt?'selected':''}>${w}</option>`).join('')}</select></div>`;
@@ -2084,6 +2093,7 @@ function psPanel(){const el=document.querySelector('#ps_prop');if(!el)return;con
  if(it.k=='photo')h+=R('rad','القطر',60,300)+R('zoom','تقريب الصورة',1,3,.05)+R('oy','تحريك الصورة',-100,100,2)+`<div><button class="btn s" data-ps="pickph">تغيير الصورة</button></div>`;
  if(it.k=='logo')h+=R('w','العرض',80,700);
  if(it.k=='qr')h+=`<div style="grid-column:1/-1"><label>الرابط</label><input data-pp="link" dir="ltr" value="${XA(it.link||'')}"></div>`;
+ if(it.k=='text'&&it.ro=='title')h+=`<div><label>عرض العنوان</label><select data-pp="eq"><option value="sub"${it.eq=='sub'?' selected':''}>يساوي عرض العنوان الفرعي</option><option value=""${it.eq?'':' selected'}>حسب الحجم اليدوي</option></select></div>`;
  if(it.k=='text')h+=`<div><label>المحاذاة</label><select data-pp="al">${[['c','وسط'],['r','يمين'],['l','يسار']].map(a=>`<option value="${a[0]}" ${a[0]==it.al?'selected':''}>${a[1]}</option>`).join('')}</select></div>`;
  if(it.t!=null)h+=C('col','لون النص');if(it.k=='pill'||it.k=='card')h+=C('fill','لون الخلفية')+C('stroke','لون الإطار');if(it.k=='card')h+=C('lc','لون العنوان');
  if(it.icon!=null||it.k=='icon')h+=C('ia','لون الرمز (الخطوط الأساسية)')+C('ib','لون الرمز (التفاصيل)');
@@ -2112,20 +2122,20 @@ function psInit(){const c=document.querySelector('#ps_cv');if(!c)return;PS.drag=
  const up=()=>{const d=PS.drag;PS.drag=null;if(!d)return;if(d.moved)psPanel();else if(d.was&&d.mode=='move')psEdit(d.it)};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',()=>{PS.drag=null});
  c.addEventListener('dblclick',e=>{const h=psHit(pt(e));if(h)psEdit(h.it)});
- side.addEventListener('input',e=>{const el=e.target,k=el.dataset.pp;if(k){const it=psSel();if(!it)return;let v=el.value;if(el.type=='range'||['sz','wt','w','h','rad'].includes(k))v=+v;it[k]=v;if(k=='link')it.link=v.trim();psQueue();return}
+ side.addEventListener('input',e=>{const el=e.target,k=el.dataset.pp;if(el.dataset.psq){const q=PS.items.find(i=>i.ro==el.dataset.psq&&i.t!=null);if(q){q.t=el.value;psQueue()}return}if(k){const it=psSel();if(!it)return;let v=el.value;if(el.type=='range'||['sz','wt','w','h','rad'].includes(k))v=+v;it[k]=v;if(k=='link')it.link=v.trim();psQueue();return}
   if(el.id=='ps_date'){PS.date=el.value;psApplyDate();psQueue()}else if(el.id=='ps_link'){PS.link=el.value.trim();psApplyLink();psQueue()}});
  side.addEventListener('change',e=>{const el=e.target;
   if(el.id=='ps_tpl')psSetTpl(el.value);else if(el.id=='ps_font'){PS.font=el.value;psDraw()}
-  else if(el.id=='ps_photo'){const fl=el.files[0];if(!fl)return;PS.phFile=fl;PS.phPath=null;const im=new Image();im.onload=()=>{PS.ph=im;if(!PS.items.some(i=>i.k=='photo'))PS.items.push({id:nid(),k:'photo',ro:'photo',x:PST[PS.tpl].w/2,y:PST[PS.tpl].h*.76,rad:150,zoom:1,oy:0});psDraw()};im.src=URL.createObjectURL(fl)}
+  else if(el.id=='ps_photo'){const fl=el.files[0];if(!fl)return;PS.phFile=fl;PS.phPath=null;const im=new Image();im.onload=()=>{PS.ph=im;if(!PS.items.some(i=>i.k=='photo')){const m=PS.tpl=='meet';PS.items.push({id:nid(),k:'photo',ro:'photo',x:m?270:PST[PS.tpl].w/2,y:m?565:PST[PS.tpl].h*.76,rad:m?125:150,zoom:1,oy:0})}psDraw()};im.src=URL.createObjectURL(fl)}
   else if(el.id=='ps_fontfile'){if(el.files[0])psAddFont(el.files[0])}});
  document.querySelector('.ps-w').addEventListener('click',psClick);
  psFontOpts();psPanel();psLoadFonts();psLoadList();psDraw()}
 function psQueue(){clearTimeout(PS.tm);PS.tm=setTimeout(psDraw,60)}
 function psApplyDate(){const d=PS.date?new Date(PS.date+'T12:00:00'):null,it=PS.items.find(i=>i.ro=='date');if(!d||isNaN(d)||!it)return;const p=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'}).formatToParts(d),q=k=>(p.find(x=>x.type==k)||{}).value||'',dm=q('day')+' '+q('month');
- if(PS.tpl=='wide')it.t=q('weekday')+' '+dm;else{it.label=q('weekday');it.t=dm}}
-function psApplyLink(){let q=PS.items.find(i=>i.k=='qr');if(!PS.link){PS.items=PS.items.filter(i=>i.k!='qr');return}
+ if(PS.tpl=='wide'||PS.tpl=='meet')it.t=q('weekday')+' '+dm;else{it.label=q('weekday');it.t=dm}}
+function psApplyLink(){let q=PS.items.find(i=>i.k=='qr');if(!PS.link){if(PS.tpl=='meet'){if(q)q.link=''}else PS.items=PS.items.filter(i=>i.k!='qr');return}
  if(!q){const T=PST[PS.tpl];q={id:nid(),k:'qr',ro:'qr',x:PS.tpl=='wide'?1740:900,y:PS.tpl=='wide'?830:1470,sz:200};PS.items.push(q)}q.link=PS.link}
-function psSetTpl(v){const old=PS.items;PS.tpl=v;PS.items=psDef(v);PS.items.forEach(n=>{if(['card','photo','logo'].includes(n.k))return;const o=old.find(x=>x.ro==n.ro&&x.t!=null);if(o)n.t=o.t});psApplyDate();psApplyLink();PS.sel=null;
+function psSetTpl(v){const old=PS.items;PS.tpl=v;PS.items=psDef(v);PS.items.forEach(n=>{if(['card','photo','logo'].includes(n.k))return;const o=old.find(x=>x.ro==n.ro&&x.t!=null);if(o&&!(n.ro=='date'&&o.k=='card'&&PS.date))n.t=o.t});psApplyDate();psApplyLink();PS.sel=null;
  const w=document.querySelector('.ps-w');if(w)w.classList.toggle('wide',v=='wide');psPanel();psDraw()}
 function psHit(p){const s=psSel();if(s&&s._b){const b=s._b;if(p.x>=b.x-30&&p.x<=b.x+14&&p.y>=b.y+b.h-14&&p.y<=b.y+b.h+30)return{it:s,h:1}}
  for(let i=PS.items.length-1;i>=0;i--){const it=PS.items[i],b=it._b;if(b&&p.x>=b.x-10&&p.x<=b.x+b.w+10&&p.y>=b.y-10&&p.y<=b.y+b.h+10)return{it}}return null}
@@ -2140,10 +2150,11 @@ function psRR(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r
 function psFit(g,txt,w,sz,wt,min){let s=sz;do{g.font=wt+' '+s+'px '+FF();if(g.measureText(txt).width<=w||s<=min)break;s-=2}while(1);return s}
 function psWrap(g,txt,w){const o=[];txt.split('\n').forEach(ln=>{let c='';ln.split(/\s+/).forEach(x=>{const n=c?c+' '+x:x;if(g.measureText(n).width>w&&c){o.push(c);c=x}else c=n});o.push(c)});return o}
 function psIcon(g,n,x,y,sz,a,b){if(!PSIC[n])return;g.save();g.translate(x-sz/2,y-sz/2);g.scale(sz/64,sz/64);g.lineWidth=3.6;g.lineCap='round';g.lineJoin='round';PSIC[n][1].forEach(p=>{g.strokeStyle=p[1]=='a'?a:b;g.stroke(new Path2D(p[0]))});g.restore()}
+function psFill(g,it,x,y,w,h,d){const f=it.fill||d;g.save();if(it.sh){g.shadowColor='rgba(20,30,60,.28)';g.shadowBlur=22;g.shadowOffsetY=8}if(f=='gold'){const gr=g.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,'#EBDCAE');gr.addColorStop(.5,'#C9AE70');gr.addColorStop(1,'#E6D4A0');g.fillStyle=gr}else g.fillStyle=f;g.fill();g.restore()}
 function psDrawItem(g,it,ed){g.direction='rtl';g.textBaseline='middle';
- if(it.k=='text'){g.font=it.wt+' '+it.sz+'px '+FF();g.textAlign=({c:'center',r:'right',l:'left'})[it.al||'c'];const ls=it.w?psWrap(g,it.t||'',it.w):(it.t||'').split('\n'),lh=it.sz*1.3,H=ls.length*lh,top=it.y-H/2;g.fillStyle=it.col||NV;let mw=10;ls.forEach((l,i)=>{g.fillText(l,it.x,top+lh*(i+.5));mw=Math.max(mw,g.measureText(l).width)});
+ if(it.k=='text'){let sz=it.sz;if(it.eq){const o=PS.items.find(i=>i.ro==it.eq&&i._b);if(o){g.font=it.wt+' '+it.sz+'px '+FF();const m=g.measureText(it.t||'').width;if(m>0)sz=Math.min(it.eqMax||240,Math.max(30,it.sz*o._b.w/m))}}g.font=it.wt+' '+sz+'px '+FF();g.textAlign=({c:'center',r:'right',l:'left'})[it.al||'c'];const ls=it.w?psWrap(g,it.t||'',it.w):(it.t||'').split('\n'),lh=sz*1.3,H=ls.length*lh,top=it.y-H/2;g.fillStyle=it.col||NV;let mw=10;ls.forEach((l,i)=>{g.fillText(l,it.x,top+lh*(i+.5));mw=Math.max(mw,g.measureText(l).width)});
   const x0=it.al=='r'?it.x-mw:it.al=='l'?it.x:it.x-mw/2;it._b={x:x0,y:top,w:mw,h:H}}
- else if(it.k=='pill'){g.textAlign='center';const s=psFit(g,it.t||'',(it.maxW||880)-70,it.sz,it.wt,22),w=Math.min(it.maxW||880,g.measureText(it.t||'').width+70),h=s*1.9;psRR(g,it.x-w/2,it.y-h/2,w,h,h/2);g.fillStyle=it.fill||CR;g.fill();if(it.stroke){g.lineWidth=3;g.strokeStyle=it.stroke;g.stroke()}g.fillStyle=it.col||NV;g.fillText(it.t||'',it.x,it.y+s*.04);it._b={x:it.x-w/2,y:it.y-h/2,w,h}}
+ else if(it.k=='pill'){g.textAlign='center';const s=psFit(g,it.t||'',(it.maxW||880)-70,it.sz,it.wt,22),ex=it.icon?s*1.3:0,w=Math.min(it.maxW||880,g.measureText(it.t||'').width+70+ex),h=s*1.9;psRR(g,it.x-w/2,it.y-h/2,w,h,h/2);psFill(g,it,it.x-w/2,it.y-h/2,w,h,CR);if(it.stroke){g.lineWidth=3;g.strokeStyle=it.stroke;g.stroke()}g.fillStyle=it.col||NV;g.fillText(it.t||'',it.x-ex/2,it.y+s*.04);if(it.icon)psIcon(g,it.icon,it.x+w/2-24-s*.6,it.y,s*1.2,it.ia||NV,it.ib||NV);it._b={x:it.x-w/2,y:it.y-h/2,w,h}}
  else if(it.k=='card'){const{x,y,w,h}=it;psRR(g,x-w/2,y-h/2,w,h,28);g.fillStyle=it.fill||'#F6F1EA';g.fill();g.setLineDash([12,9]);g.lineWidth=3;g.strokeStyle=it.stroke||GD;g.stroke();g.setLineDash([]);
   const isz=Math.min(h*.55,w*.3),ix=x+w/2-26-isz/2;if(it.icon)psIcon(g,it.icon,ix,y,isz,it.ia||NV,it.ib||GD);const rx=it.icon?ix-isz/2-18:x+w/2-26,tw=w-52-(it.icon?isz+18:0),ls=(it.t||'').split('\n');
   g.textAlign='right';let s=it.sz;g.font='800 '+s+'px '+FF();let mw=Math.max(...ls.map(l=>g.measureText(l).width),1);if(mw>tw)s=Math.max(it.sz*.5,s*tw/mw);const lbs=s*.68,lh=s*1.3,H=(it.label?lbs*1.5:0)+ls.length*lh;let ty=y-H/2;
@@ -2153,8 +2164,9 @@ function psDrawItem(g,it,ed){g.direction='rtl';g.textBaseline='middle';
   else if(ed){g.beginPath();g.arc(it.x,it.y,R,0,7);g.fillStyle='rgba(255,255,255,.7)';g.fill();g.setLineDash([14,10]);g.lineWidth=5;g.strokeStyle=GD;g.stroke();g.setLineDash([]);psIcon(g,'person',it.x,it.y-12,R*.8,NV,GD);g.font='700 30px '+FF();g.textAlign='center';g.fillStyle=GDK;g.fillText('صورة الضيف',it.x,it.y+R*.62)}
   it._b={x:it.x-R-14,y:it.y-R-14,w:2*R+28,h:2*R+28}}
  else if(it.k=='logo'){const im=PS.logo;if(!im){it._b={x:it.x-60,y:it.y-60,w:120,h:120};return}const w=it.w,h=w*im.height/im.width;g.drawImage(im,it.x-w/2,it.y-h/2,w,h);it._b={x:it.x-w/2,y:it.y-h/2,w,h}}
- else if(it.k=='qr'&&it.link&&window.qrcode){try{const q=qrcode(0,'M');q.addData(it.link);q.make();const n=q.getModuleCount(),S=it.sz,bx=it.x-S/2,by=it.y-S/2-26;psRR(g,bx-22,by-22,S+44,S+118,26);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle=GD;g.stroke();g.fillStyle=NV;const cs=S/n;for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))g.fillRect(bx+b*cs,by+a*cs,cs+.6,cs+.6);
-  g.fillStyle=GDK;g.textAlign='center';g.font='800 '+Math.round(S*.22)+'px '+FF();g.fillText('للتسجيل',it.x,by+S+46);it._b={x:bx-22,y:by-22,w:S+44,h:S+118}}catch(e){}}}
+ else if(it.k=='qr'&&!it.link){const S=it.sz,bx=it.x-S/2,by=it.y-S/2-(it.nolabel?0:26),hh=S+(it.nolabel?44:118);if(ed){psRR(g,bx-22,by-22,S+44,hh,26);psFill(g,it,bx-22,by-22,S+44,hh,'#fff');g.setLineDash([12,9]);g.lineWidth=3;g.strokeStyle=GD;g.stroke();g.setLineDash([]);g.fillStyle=GDK;g.textAlign='center';g.font='700 '+Math.round(S*.16)+'px '+FF();g.fillText('رمز QR',it.x,by+S/2)}it._b={x:bx-22,y:by-22,w:S+44,h:hh}}
+ else if(it.k=='qr'&&it.link&&window.qrcode){try{const q=qrcode(0,'M');q.addData(it.link);q.make();const n=q.getModuleCount(),S=it.sz,bx=it.x-S/2,by=it.y-S/2-(it.nolabel?0:26);psRR(g,bx-22,by-22,S+44,S+(it.nolabel?44:118),26);psFill(g,it,bx-22,by-22,S+44,S+(it.nolabel?44:118),'#fff');g.lineWidth=3;g.strokeStyle=GD;g.stroke();if(it.nolabel){g.fillStyle='#fff';psRR(g,bx-12,by-12,S+24,S+24,14);g.fill()}g.fillStyle=NV;const cs=S/n;for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))g.fillRect(bx+b*cs,by+a*cs,cs+.6,cs+.6);
+  if(!it.nolabel){g.fillStyle=GDK;g.textAlign='center';g.font='800 '+Math.round(S*.22)+'px '+FF();g.fillText('للتسجيل',it.x,by+S+46)}it._b={x:bx-22,y:by-22,w:S+44,h:S+(it.nolabel?44:118)}}catch(e){}}}
 async function psDraw(ed){ed=ed!==false;const c=document.querySelector('#ps_cv');if(!c)return;if(PS.busy){PS.again=1;return}PS.busy=1;
  try{const T=PST[PS.tpl];if(c.width!=T.w||c.height!=T.h){c.width=T.w;c.height=T.h}const g=c.getContext('2d');await psFonts();const bg=await psBgImg(PS.tpl);await psLogoImg();if(PS.items.some(i=>i.k=='qr'&&i.link))try{await cxLib('qr')}catch(e){}
   g.clearRect(0,0,T.w,T.h);g.drawImage(bg,0,0,T.w,T.h);PS.items.forEach(it=>psDrawItem(g,it,ed));
